@@ -1,62 +1,140 @@
-MR_KING_009 logo
-NATHANI EMPIRE PRESENTS
 
-ENTER YOUR EMPIRE
-ENTER WEBSITE ↗ Skip intro
-MR_KING_009 MR_KING_009
-Home Our Game Updates About
-☰
-OFFICIAL WEBSITE
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="MR_KING_009 — Official gaming portal by NATHANI EMPIRE.">
+  <title>MR_KING_009 | NATHANI EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="intro" id="intro">
+    <div class="intro-glow"></div>
+    <img src="assets/mr-king-009-logo.png" alt="MR_KING_009 logo" class="intro-logo">
+    <p class="eyebrow">NATHANI EMPIRE PRESENTS</p>
+    <h1>ENTER YOUR <span>EMPIRE</span></h1>
+    <button class="gold-button" id="enterBtn">ENTER WEBSITE <span>↗</span></button>
+    <button class="skip" id="skipBtn">Skip intro</button>
+  </div>
 
-MR_KING_009
-A GAMING PLATFORM BY NATHANI EMPIRE
+  <header class="topbar">
+    <a class="brand" href="#home">
+      <img src="assets/mr-king-009-logo.png" alt="MR_KING_009">
+      <span>MR_KING_<b>009</b></span>
+    </a>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#game">Our Game</a>
+      <a href="#updates">Updates</a>
+      <a href="#about">About</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+  </header>
 
-YOUR WORLD.
-YOUR EMPIRE.
-Discover the world of EMPIRE INDIA — an ambitious open-world experience built for freedom, exploration and your own story.
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow">OFFICIAL WEBSITE</p>
+        <div class="hero-brand-name">MR_KING_009</div>
+        <p class="company-name">A GAMING PLATFORM BY <strong>NATHANI EMPIRE</strong></p>
+        <h1>YOUR WORLD.<br><span>YOUR EMPIRE.</span></h1>
+        <p class="hero-copy">Discover the world of EMPIRE INDIA — an ambitious open-world experience built for freedom, exploration and your own story.</p>
+        <div class="hero-actions">
+          <a class="gold-button" href="#game">EXPLORE THE GAME <span>↘</span></a>
+          <a class="outline-button" href="#about">ABOUT THE STUDIO</a>
+        </div>
+        <div class="hero-meta"><span class="live-dot"></span> OFFICIAL GAME PORTAL <i></i> BY NATHANI EMPIRE</div>
+      </div>
+      <div class="hero-mark">MK<span>009</span></div>
+    </section>
 
-EXPLORE THE GAME ↘ ABOUT THE STUDIO
-OFFICIAL GAME PORTAL BY NATHANI EMPIRE
-MK009
-FEATURED RELEASE
+    <section class="section featured" id="game">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FEATURED RELEASE</p>
+          <h2>OUR <span>GAME</span></h2>
+        </div>
+        <p class="section-note">One studio. One vision. A world of possibilities.</p>
+      </div>
 
-OUR GAME
-One studio. One vision. A world of possibilities.
+      <article class="game-card">
+        <div class="game-art">
+          <div class="art-label">NATHANI EMPIRE ORIGINAL</div>
+          <div class="city-silhouette"></div>
+          <div class="game-title">EMPIRE<br><strong>INDIA</strong></div>
+          <div class="art-bottom">YOUR CITY. YOUR EMPIRE. YOUR RULES.</div>
+        </div>
+        <div class="game-info">
+          <p class="eyebrow">OPEN-WORLD • LIFE SIMULATOR</p>
+          <h3>EMPIRE INDIA</h3>
+          <p>Build your journey in MAHARAJ CITY. Explore districts, create your lifestyle, discover activities and shape your own empire.</p>
+          <div class="chips">
+            <span>OPEN WORLD</span>
+            <span>ANDROID</span>
+            <span>IN DEVELOPMENT</span>
+          </div>
+          <div class="price-line">
+            <span>OFFICIAL DOWNLOAD</span>
+            <strong id="priceDisplay">COMING SOON</strong>
+          </div>
+          <button class="gold-button download-button" id="downloadBtn" disabled>DOWNLOAD NOT AVAILABLE YET</button>
+          <small class="notice">The game file is not connected yet. The download button will be enabled when an official build is ready.</small>
+        </div>
+      </article>
+    </section>
 
-NATHANI EMPIRE ORIGINAL
-EMPIRE
-INDIA
-YOUR CITY. YOUR EMPIRE. YOUR RULES.
-OPEN-WORLD • LIFE SIMULATOR
+    <section class="section updates" id="updates">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FROM THE DEVELOPMENT TEAM</p>
+          <h2>NEWS & <span>UPDATES</span></h2>
+        </div>
+      </div>
 
-EMPIRE INDIA
-Build your journey in MAHARAJ CITY. Explore districts, create your lifestyle, discover activities and shape your own empire.
+      <div class="update-grid">
+        <div class="update-box">
+          <span class="update-number">01</span>
+          <h3>PROJECT ANNOUNCEMENT</h3>
+          <p>EMPIRE INDIA is the first featured game from NATHANI EMPIRE.</p>
+          <span class="tag">PROJECT</span>
+        </div>
+        <div class="update-box">
+          <span class="update-number">02</span>
+          <h3>WEBSITE LAUNCH</h3>
+          <p>MR_KING_009 is being prepared as the official game download portal.</p>
+          <span class="tag">WEBSITE</span>
+        </div>
+        <div class="update-box">
+          <span class="update-number">03</span>
+          <h3>MORE TO COME</h3>
+          <p>Development news, release details and verified downloads will appear here.</p>
+          <span class="tag">UPDATES</span>
+        </div>
+      </div>
+    </section>
 
-OPEN WORLD ANDROID IN DEVELOPMENT
-OFFICIAL DOWNLOAD COMING SOON
-DOWNLOAD NOT AVAILABLE YET The game file is not connected yet. The download button will be enabled when an official build is ready.
-FROM THE DEVELOPMENT TEAM
+    <section class="about-strip" id="about">
+      <p class="eyebrow">THE COMPANY BEHIND THE VISION</p>
+      <h2>NATHANI <span>EMPIRE</span></h2>
+      <p>Independent gaming vision. Built with ambition.</p>
+      <p>
+        <a href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener noreferrer">
+          📸 Instagram: @MR_NATHANI_009
+        </a>
+      </p>
+    </section>
+  </main>
 
-NEWS & UPDATES
-01
-PROJECT ANNOUNCEMENT
-EMPIRE INDIA is the first featured game from NATHANI EMPIRE.
+  <footer>
+    <span>© <span id="year"></span> NATHANI EMPIRE</span>
+    <span>MR_KING_009 OFFICIAL PORTAL</span>
+    <a href="#home">BACK TO TOP ↑</a>
+  </footer>
 
-PROJECT
-02
-WEBSITE LAUNCH
-MR_KING_009 is being prepared as the official game download portal.
-
-WEBSITE
-03
-MORE TO COME
-Development news, release details and verified downloads will appear here.
-
-UPDATES
-THE COMPANY BEHIND THE VISION
-
-NATHANI EMPIRE
-Independent gaming vision. Built with ambition.
-
-📸 FOLLOW ON INSTAGRAM: @MR_NATHANI_009
-© NATHANI EMPIRE MR_KING_009 OFFICIAL PORTAL BACK TO TOP ↑
+  <script src="script.js"></script>
+</body>
+  </html>
+  
