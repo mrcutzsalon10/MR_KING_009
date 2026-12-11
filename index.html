@@ -8,8 +8,65 @@
   <meta name="description" content="MR_KING_009 — Official gaming portal by NATHANI EMPIRE.">
   <title>MR_KING_009 | NATHANI EMPIRE</title>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .instagram-area {
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    .instagram-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 22px;
+      border: 1px solid #c9a44c;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #171717, #292015);
+      color: #e8c46b;
+      text-decoration: none;
+      transition: 0.3s ease;
+      box-shadow: 0 5px 22px rgba(201, 164, 76, 0.15);
+    }
+
+    .instagram-button:hover {
+      transform: translateY(-4px);
+      background: linear-gradient(135deg, #302512, #111111);
+      box-shadow: 0 8px 28px rgba(201, 164, 76, 0.3);
+    }
+
+    .instagram-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .instagram-button strong,
+    .instagram-button small {
+      display: block;
+    }
+
+    .instagram-button strong {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .instagram-button small {
+      margin-top: 4px;
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    .instagram-arrow {
+      font-size: 22px;
+      margin-left: 5px;
+    }
+  </style>
 </head>
+
 <body>
+
   <div class="intro" id="intro">
     <div class="intro-glow"></div>
     <img src="assets/mr-king-009-logo.png" alt="MR_KING_009 logo" class="intro-logo">
@@ -24,30 +81,45 @@
       <img src="assets/mr-king-009-logo.png" alt="MR_KING_009">
       <span>MR_KING_<b>009</b></span>
     </a>
+
     <nav>
       <a href="#home">Home</a>
       <a href="#game">Our Game</a>
       <a href="#updates">Updates</a>
       <a href="#about">About</a>
     </nav>
+
     <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
   </header>
 
   <main>
+
     <section class="hero" id="home">
       <div class="hero-shade"></div>
+
       <div class="hero-content">
         <p class="eyebrow">OFFICIAL WEBSITE</p>
         <div class="hero-brand-name">MR_KING_009</div>
         <p class="company-name">A GAMING PLATFORM BY <strong>NATHANI EMPIRE</strong></p>
+
         <h1>YOUR WORLD.<br><span>YOUR EMPIRE.</span></h1>
-        <p class="hero-copy">Discover the world of EMPIRE INDIA — an ambitious open-world experience built for freedom, exploration and your own story.</p>
+
+        <p class="hero-copy">
+          Discover the world of EMPIRE INDIA — an ambitious open-world
+          experience built for freedom, exploration and your own story.
+        </p>
+
         <div class="hero-actions">
           <a class="gold-button" href="#game">EXPLORE THE GAME <span>↘</span></a>
           <a class="outline-button" href="#about">ABOUT THE STUDIO</a>
         </div>
-        <div class="hero-meta"><span class="live-dot"></span> OFFICIAL GAME PORTAL <i></i> BY NATHANI EMPIRE</div>
+
+        <div class="hero-meta">
+          <span class="live-dot"></span>
+          OFFICIAL GAME PORTAL <i></i> BY NATHANI EMPIRE
+        </div>
       </div>
+
       <div class="hero-mark">MK<span>009</span></div>
     </section>
 
@@ -67,21 +139,35 @@
           <div class="game-title">EMPIRE<br><strong>INDIA</strong></div>
           <div class="art-bottom">YOUR CITY. YOUR EMPIRE. YOUR RULES.</div>
         </div>
+
         <div class="game-info">
           <p class="eyebrow">OPEN-WORLD • LIFE SIMULATOR</p>
           <h3>EMPIRE INDIA</h3>
-          <p>Build your journey in MAHARAJ CITY. Explore districts, create your lifestyle, discover activities and shape your own empire.</p>
+
+          <p>
+            Build your journey in MAHARAJ CITY. Explore districts,
+            create your lifestyle, discover activities and shape your own empire.
+          </p>
+
           <div class="chips">
             <span>OPEN WORLD</span>
             <span>ANDROID</span>
             <span>IN DEVELOPMENT</span>
           </div>
+
           <div class="price-line">
             <span>OFFICIAL DOWNLOAD</span>
             <strong id="priceDisplay">COMING SOON</strong>
           </div>
-          <button class="gold-button download-button" id="downloadBtn" disabled>DOWNLOAD NOT AVAILABLE YET</button>
-          <small class="notice">The game file is not connected yet. The download button will be enabled when an official build is ready.</small>
+
+          <button class="gold-button download-button" id="downloadBtn" disabled>
+            DOWNLOAD NOT AVAILABLE YET
+          </button>
+
+          <small class="notice">
+            The game file is not connected yet. The download button
+            will be enabled when an official build is ready.
+          </small>
         </div>
       </article>
     </section>
@@ -95,24 +181,28 @@
       </div>
 
       <div class="update-grid">
+
         <div class="update-box">
           <span class="update-number">01</span>
           <h3>PROJECT ANNOUNCEMENT</h3>
           <p>EMPIRE INDIA is the first featured game from NATHANI EMPIRE.</p>
           <span class="tag">PROJECT</span>
         </div>
+
         <div class="update-box">
           <span class="update-number">02</span>
           <h3>WEBSITE LAUNCH</h3>
           <p>MR_KING_009 is being prepared as the official game download portal.</p>
           <span class="tag">WEBSITE</span>
         </div>
+
         <div class="update-box">
           <span class="update-number">03</span>
           <h3>MORE TO COME</h3>
           <p>Development news, release details and verified downloads will appear here.</p>
           <span class="tag">UPDATES</span>
         </div>
+
       </div>
     </section>
 
@@ -120,12 +210,58 @@
       <p class="eyebrow">THE COMPANY BEHIND THE VISION</p>
       <h2>NATHANI <span>EMPIRE</span></h2>
       <p>Independent gaming vision. Built with ambition.</p>
-      <p>
-        <a href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener noreferrer">
-          📸 Instagram: @MR_NATHANI_009
+
+      <div class="instagram-area">
+        <a
+          class="instagram-button"
+          href="https://www.instagram.com/MR_NATHANI_009/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+
+          <svg
+            class="instagram-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              x="3"
+              y="3"
+              width="18"
+              height="18"
+              rx="5"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <circle
+              cx="12"
+              cy="12"
+              r="4"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <circle
+              cx="17.5"
+              cy="6.5"
+              r="1"
+              fill="currentColor"
+            />
+          </svg>
+
+          <span>
+            <strong>FOLLOW US ON INSTAGRAM</strong>
+            <small>@MR_NATHANI_009</small>
+          </span>
+
+          <span class="instagram-arrow">↗</span>
+
         </a>
-      </p>
+      </div>
     </section>
+
   </main>
 
   <footer>
@@ -135,6 +271,6 @@
   </footer>
 
   <script src="script.js"></script>
+
 </body>
   </html>
-  
