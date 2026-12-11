@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>MR_KING_009 | Admin Panel</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#080808;color:#fff;
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+  padding:20px;background:#111;
+  border-bottom:1px solid #b99542;
+  text-align:center;
+}
+header h1{color:#e5bd62;font-size:25px}
+header p{color:#aaa;margin-top:7px;font-size:12px}
+.container{max-width:950px;margin:30px auto;padding:15px}
+.panel{
+  background:#141414;border:1px solid #8d7139;
+  border-radius:14px;padding:25px;margin-bottom:20px;
+}
+h2{color:#e5bd62;margin-bottom:18px}
+input{
+  width:100%;padding:14px;margin:9px 0;
+  border-radius:7px;border:1px solid #555;
+  background:#090909;color:white;font-size:15px;
+}
+button{
+  padding:13px 18px;border:0;border-radius:7px;
+  background:#d6ad50;color:#111;font-weight:bold;
+  cursor:pointer;margin:5px 3px;
+}
+button:hover{background:#f1cf79}
+.hidden{display:none!important}
+.cards{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:12px;margin:15px 0;
+}
+.card{
+  background:#202020;padding:20px;
+  border-radius:10px;border:1px solid #555;
+}
+.card h3{color:#e5bd62;font-size:14px}
+.card p{font-size:24px;margin-top:12px}
+.menu{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px}
+.status{color:#aaa;font-size:13px;margin-top:12px}
+#message{margin-top:12px;color:#f1cf79}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+@media(max-width:500px){
+ .cards{grid-template-columns:1fr}
+ .panel{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>MR_KING_009</h1>
+<p>NATHANI EMPIRE • ADMIN CONTROL CENTER</p>
+</header>
+
+<main class="container">
+
+<!-- LOGIN -->
+<section id="login" class="panel">
+<h2>ADMIN LOGIN</h2>
+<p style="color:#aaa">Secure administrator access</p>
+
+<input id="username" value="MR_NATHANI_009"
+placeholder="Admin Username" autocomplete="username">
+
+<input id="password" type="password"
+placeholder="Admin Password" autocomplete="current-password">
+
+<button onclick="loginAdmin()">LOGIN TO DASHBOARD</button>
+<p id="message"></p>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+
+<div class="panel">
+<h2>Welcome, MR_NATHANI_009</h2>
+<p style="color:#aaa">Manage your gaming website.</p>
+<button onclick="loadDashboard()">REFRESH DATA</button>
+<button onclick="logout()">LOGOUT</button>
+</div>
+
+<div class="cards">
+<div class="card">
+<h3>TOTAL GAMES</h3>
+<p id="gamesCount">--</p>
+</div>
+<div class="card">
+<h3>TOTAL DOWNLOADS</h3>
+<p id="downloadsCount">--</p>
+</div>
+</div>
+
+<div class="panel">
+<h2>Website Management</h2>
+<div class="menu">
+<button onclick="showSection('website')">Website Settings</button>
+<button onclick="showSection('games')">Manage Games</button>
+<button onclick="showSection('updates')">Updates</button>
+</div>
+
+<div id="website" class="hidden">
+<h2>Website Name</h2>
+<input id="siteName" placeholder="MR_KING_009">
+<button onclick="saveSettings()">SAVE WEBSITE NAME</button>
+<p class="status">Company name: NATHANI EMPIRE (separate setting)</p>
+</div>
+
+<div id="games" class="hidden">
+<h2>Add New Game</h2>
+<input id="gameName" placeholder="Game Name">
+<input id="gameLink" placeholder="Game APK Download URL">
+<input id="gameStatus" placeholder="Status: Coming Soon / Live">
+<button onclick="addGame()">ADD GAME</button>
+<p class="status">Game management requires the connected backend API.</p>
+</div>
+
+<div id="updates" class="hidden">
+<h2>Website Updates</h2>
+<input id="updateText" placeholder="Enter latest update">
+<button onclick="saveUpdate()">PUBLISH UPDATE</button>
+</div>
+</div>
+
+<p id="dashboardMessage" class="status"></p>
+</section>
+
+</main>
+
+<footer>
+© NATHANI EMPIRE • MR_KING_009
+</footer>
+
+<script>
+async function api(path, options={}) {
+  const response = await fetch(path, {
+    ...options,
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+  return data;
+}
+
+async function loginAdmin() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.textContent = "Checking login...";
+
+  try {
+    await api("/api/admin/login", {
+      method: "POST",
+      body: JSON.stringify({username, password})
+    });
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("password").value = "";
+    loadDashboard();
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function loadDashboard() {
+  try {
+    const data = await api("/api/admin/stats");
+    document.getElementById("gamesCount").textContent =
+      data.games ?? 0;
+    document.getElementById("downloadsCount").textContent =
+      data.downloads ?? 0;
+    document.getElementById("dashboardMessage").textContent =
+      "Dashboard connected.";
+  } catch (error) {
+    document.getElementById("dashboardMessage").textContent =
+      error.message;
+  }
+}
+
+function showSection(id) {
+  ["website","games","updates"].forEach(section => {
+    document.getElementById(section).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+async function saveSettings() {
+  try {
+    const name = document.getElementById("siteName").value.trim();
+    await api("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({siteName:name})
+    });
+    alert("Website name saved!");
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+async function addGame() {
+  try {
+    const game = {
+      name: document.getElementById("gameName").value.trim(),
+      downloadUrl: document.getElementById("gameLink").value.trim(),
+      status: document.getElementById("gameStatus").value.trim()
+    };
+    await api("/api/admin/games", {
+      method: "POST",
+      body: JSON.stringify(game)
+    });
+    alert("Game added!");
+    loadDashboard();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+async function saveUpdate() {
+  try {
+    const text = document.getElementById("updateText").value.trim();
+    await api("/api/admin/updates", {
+      method: "POST",
+      body: JSON.stringify({text})
+    });
+    alert("Update published!");
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+async function logout() {
+  try {
+    await api("/api/admin/logout", {method:"POST"});
+  } catch(error) {
+    console.error(error);
+  }
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
