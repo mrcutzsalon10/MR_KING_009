@@ -17,7 +17,7 @@ app.use(helmet({
 
 app.use(express.json({ limit: "100kb" }));
 
-// REQUIRED ENVIRONMENT SETTINGS
+// ENVIRONMENT SETTINGS
 const ADMIN_USERNAME =
   process.env.ADMIN_USERNAME || "MR_NATHANI_009";
 
@@ -27,15 +27,16 @@ const SESSION_SECRET = process.env.SESSION_SECRET;
 if (!ADMIN_PASSWORD || !SESSION_SECRET ||
     SESSION_SECRET.length < 32) {
   throw new Error(
-    "Set ADMIN_PASSWORD and a SESSION_SECRET of at least 32 characters."
+    "ADMIN_PASSWORD and SESSION_SECRET are required."
   );
 }
 
 // DATABASE
-const DB_PATH =
-  process.env.DB_PATH || path.join(__dirname, "mrking.db");
+const DB_PATH = process.env.DB_PATH ||
+  path.join(__dirname, "mrking.db");
 
 const db = new Database(DB_PATH);
+
 db.pragma("journal_mode = WAL");
 
 db.exec(`
@@ -59,14 +60,14 @@ db.exec(`
   );
 `);
 
-const saveSetting = db.prepare(`
-  INSERT INTO settings (key, value)
+// DEFAULT SETTINGS (never overwrite saved values)
+const saveDefault = db.prepare(`
+  INSERT OR IGNORE INTO settings (key, value)
   VALUES (?, ?)
-  ON CONFLICT(key) DO UPDATE SET value = excluded.value
 `);
 
-saveSetting.run("siteName", "MR_KING_009");
-saveSetting.run("companyName", "NATHANI EMPIRE");
+saveDefault.run("siteName", "MR_KING_009");
+saveDefault.run("companyName", "NATHANI EMPIRE");
 
 function getSettings() {
   return Object.fromEntries(
@@ -90,7 +91,7 @@ app.use(session({
   }
 }));
 
-// LOGIN RATE LIMIT
+// RATE LIMIT
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -98,32 +99,33 @@ const loginLimiter = rateLimit({
   legacyHeaders: false
 });
 
-// ADMIN AUTHENTICATION
+// AUTHENTICATION
+function safeEqual(a, b) {
+  const first = crypto.createHash("sha256")
+    .update(a, "utf8").digest();
+
+  const second = crypto.createHash("sha256")
+    .update(b, "utf8").digest();
+
+  return crypto.timingSafeEqual(first, second);
+}
+
 function requireAdmin(req, res, next) {
   if (!req.session || req.session.isAdmin !== true) {
     return res.status(401).json({
       error: "Please login first."
     });
   }
+
   next();
 }
 
-function safeEqual(a, b) {
-  const hashA = crypto.createHash("sha256")
-    .update(a, "utf8").digest();
+// PUBLIC API
 
-  const hashB = crypto.createHash("sha256")
-    .update(b, "utf8").digest();
-
-  return crypto.timingSafeEqual(hashA, hashB);
-}
-
-// PUBLIC SETTINGS
 app.get("/api/settings", (req, res) => {
   res.json(getSettings());
 });
 
-// PUBLIC GAMES
 app.get("/api/games", (req, res) => {
   const games = db.prepare(`
     SELECT id, name,
@@ -135,7 +137,6 @@ app.get("/api/games", (req, res) => {
   res.json(games);
 });
 
-// PUBLIC UPDATES
 app.get("/api/updates", (req, res) => {
   const updates = db.prepare(`
     SELECT id, text, created_at AS createdAt
@@ -146,6 +147,7 @@ app.get("/api/updates", (req, res) => {
 });
 
 // ADMIN LOGIN
+
 app.post(
   "/api/admin/login",
   loginLimiter,
@@ -168,7 +170,7 @@ app.post(
     req.session.regenerate(err => {
       if (err) {
         return res.status(500).json({
-          error: "Unable to create secure session."
+          error: "Session creation failed."
         });
       }
 
@@ -177,7 +179,7 @@ app.post(
       req.session.save(err => {
         if (err) {
           return res.status(500).json({
-            error: "Unable to save session."
+            error: "Session save failed."
           });
         }
 
@@ -187,7 +189,8 @@ app.post(
   }
 );
 
-// ADMIN LOGOUT
+// LOGOUT
+
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
   req.session.destroy(err => {
     if (err) {
@@ -201,7 +204,8 @@ app.post("/api/admin/logout", requireAdmin, (req, res) => {
   });
 });
 
-// ADMIN DASHBOARD STATS
+// DASHBOARD
+
 app.get("/api/admin/stats", requireAdmin, (req, res) => {
   const games = db.prepare(
     "SELECT COUNT(*) AS total FROM games"
@@ -215,6 +219,7 @@ app.get("/api/admin/stats", requireAdmin, (req, res) => {
 });
 
 // UPDATE WEBSITE AND COMPANY NAME
+
 app.post(
   "/api/admin/settings",
   requireAdmin,
@@ -232,7 +237,12 @@ app.post(
         });
       }
 
-      saveSetting.run("siteName", siteName.trim());
+      saveDefault.run("siteName", siteName.trim());
+
+      db.prepare(`
+        UPDATE settings SET value = ?
+        WHERE key = 'siteName'
+      `).run(siteName.trim());
     }
 
     if (companyName !== undefined) {
@@ -246,7 +256,10 @@ app.post(
         });
       }
 
-      saveSetting.run("companyName", companyName.trim());
+      db.prepare(`
+        UPDATE settings SET value = ?
+        WHERE key = 'companyName'
+      `).run(companyName.trim());
     }
 
     res.json({
@@ -257,6 +270,7 @@ app.post(
 );
 
 // ADD GAME
+
 app.post("/api/admin/games", requireAdmin, (req, res) => {
   const { name, downloadUrl, status } = req.body || {};
 
@@ -273,26 +287,26 @@ app.post("/api/admin/games", requireAdmin, (req, res) => {
     });
   }
 
-  let parsedUrl;
+  let url;
 
   try {
-    parsedUrl = new URL(downloadUrl);
+    url = new URL(downloadUrl);
   } catch {
     return res.status(400).json({
       error: "Invalid download URL."
     });
   }
 
-  if (parsedUrl.protocol !== "https:") {
+  if (url.protocol !== "https:") {
     return res.status(400).json({
-      error: "Download URL must use HTTPS."
+      error: "HTTPS download URL required."
     });
   }
 
   const result = db.prepare(`
     INSERT INTO games (name, download_url, status)
     VALUES (?, ?, ?)
-  `).run(name.trim(), parsedUrl.toString(), status);
+  `).run(name.trim(), url.toString(), status);
 
   res.json({
     success: true,
@@ -301,6 +315,7 @@ app.post("/api/admin/games", requireAdmin, (req, res) => {
 });
 
 // DELETE GAME
+
 app.delete(
   "/api/admin/games/:id",
   requireAdmin,
@@ -322,6 +337,7 @@ app.delete(
 );
 
 // PUBLISH UPDATE
+
 app.post("/api/admin/updates", requireAdmin, (req, res) => {
   const { text } = req.body || {};
 
@@ -346,6 +362,7 @@ app.post("/api/admin/updates", requireAdmin, (req, res) => {
 });
 
 // DELETE UPDATE
+
 app.delete(
   "/api/admin/updates/:id",
   requireAdmin,
@@ -366,24 +383,7 @@ app.delete(
   }
 );
 
-// PROTECT PRIVATE FILES
-app.use((req, res, next) => {
-  const filename = path.basename(req.path);
-
-  if (
-    filename === path.basename(DB_PATH) ||
-    [".env", "server.js", "package.json",
-     "package-lock.json"].includes(filename) ||
-    req.path.includes("/node_modules/") ||
-    req.path.includes("/.git/")
-  ) {
-    return res.sendStatus(404);
-  }
-
-  next();
-});
-
-// WEBSITE FILES
+// STATIC WEBSITE FILES
 app.use(express.static(__dirname));
 
 app.get("/", (req, res) => {
@@ -394,13 +394,17 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "admin.html"));
 });
 
-// 404
-app.use((req, res) => {
-  res.status(404).json({
-    error: "Page not found."
+// ERROR HANDLER
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({
+    error: "Internal server error."
   });
 });
 
+// START SERVER
 app.listen(PORT, () => {
-  console.log(`MR_KING_009 running on port ${PORT}`);
+  console.log(
+    `MR_KING_009 is running on port ${PORT}`
+  );
 });
