@@ -1,12 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="MR_KING_009 — Official gaming portal by NATHANI EMPIRE.">
-  <title>MR_KING_009 | NATHANI EMPIRE</title>
+
+  <meta
+    name="description"
+    id="metaDescription"
+    content="MR_KING_009 — Official gaming portal by NATHANI EMPIRE."
+  >
+
+  <title id="pageTitle">MR_KING_009 | NATHANI EMPIRE</title>
+
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -67,19 +73,44 @@
 
 <body>
 
+  <!-- INTRO SCREEN -->
   <div class="intro" id="intro">
     <div class="intro-glow"></div>
-    <img src="assets/mr-king-009-logo.png" alt="MR_KING_009 logo" class="intro-logo">
-    <p class="eyebrow">NATHANI EMPIRE PRESENTS</p>
+
+    <img
+      src="assets/mr-king-009-logo.png"
+      alt="MR_KING_009 logo"
+      class="intro-logo"
+      id="introLogo"
+    >
+
+    <p class="eyebrow">
+      <span id="introCompany">NATHANI EMPIRE</span> PRESENTS
+    </p>
+
     <h1>ENTER YOUR <span>EMPIRE</span></h1>
-    <button class="gold-button" id="enterBtn">ENTER WEBSITE <span>↗</span></button>
+
+    <button class="gold-button" id="enterBtn">
+      ENTER WEBSITE <span>↗</span>
+    </button>
+
     <button class="skip" id="skipBtn">Skip intro</button>
   </div>
 
+
+  <!-- HEADER -->
   <header class="topbar">
+
     <a class="brand" href="#home">
-      <img src="assets/mr-king-009-logo.png" alt="MR_KING_009">
-      <span>MR_KING_<b>009</b></span>
+
+      <img
+        src="assets/mr-king-009-logo.png"
+        alt="MR_KING_009"
+        id="headerLogo"
+      >
+
+      <span id="headerSiteName">MR_KING_009</span>
+
     </a>
 
     <nav>
@@ -89,20 +120,45 @@
       <a href="#about">About</a>
     </nav>
 
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <button
+      class="menu-btn"
+      id="menuBtn"
+      aria-label="Open menu"
+    >
+      ☰
+    </button>
+
   </header>
 
+
+  <!-- MAIN CONTENT -->
   <main>
 
+    <!-- HERO SECTION -->
     <section class="hero" id="home">
+
       <div class="hero-shade"></div>
 
       <div class="hero-content">
-        <p class="eyebrow">OFFICIAL WEBSITE</p>
-        <div class="hero-brand-name">MR_KING_009</div>
-        <p class="company-name">A GAMING PLATFORM BY <strong>NATHANI EMPIRE</strong></p>
 
-        <h1>YOUR WORLD.<br><span>YOUR EMPIRE.</span></h1>
+        <p class="eyebrow">OFFICIAL WEBSITE</p>
+
+        <div
+          class="hero-brand-name"
+          id="heroSiteName"
+        >
+          MR_KING_009
+        </div>
+
+        <p class="company-name">
+          A GAMING PLATFORM BY
+          <strong id="heroCompanyName">NATHANI EMPIRE</strong>
+        </p>
+
+        <h1>
+          YOUR WORLD.<br>
+          <span>YOUR EMPIRE.</span>
+        </h1>
 
         <p class="hero-copy">
           Discover the world of EMPIRE INDIA — an ambitious open-world
@@ -110,38 +166,76 @@
         </p>
 
         <div class="hero-actions">
-          <a class="gold-button" href="#game">EXPLORE THE GAME <span>↘</span></a>
-          <a class="outline-button" href="#about">ABOUT THE STUDIO</a>
+
+          <a class="gold-button" href="#game">
+            EXPLORE THE GAME <span>↘</span>
+          </a>
+
+          <a class="outline-button" href="#about">
+            ABOUT THE STUDIO
+          </a>
+
         </div>
 
         <div class="hero-meta">
           <span class="live-dot"></span>
-          OFFICIAL GAME PORTAL <i></i> BY NATHANI EMPIRE
+          OFFICIAL GAME PORTAL
+          <i></i>
+          BY <span id="heroMetaCompany">NATHANI EMPIRE</span>
         </div>
+
       </div>
 
       <div class="hero-mark">MK<span>009</span></div>
+
     </section>
 
+
+    <!-- FEATURED GAME SECTION -->
     <section class="section featured" id="game">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">FEATURED RELEASE</p>
           <h2>OUR <span>GAME</span></h2>
         </div>
-        <p class="section-note">One studio. One vision. A world of possibilities.</p>
+
+        <p class="section-note">
+          One studio. One vision. A world of possibilities.
+        </p>
+
       </div>
 
+
       <article class="game-card">
+
         <div class="game-art">
-          <div class="art-label">NATHANI EMPIRE ORIGINAL</div>
+
+          <div class="art-label">
+            <span id="gameArtCompany">NATHANI EMPIRE</span> ORIGINAL
+          </div>
+
           <div class="city-silhouette"></div>
-          <div class="game-title">EMPIRE<br><strong>INDIA</strong></div>
-          <div class="art-bottom">YOUR CITY. YOUR EMPIRE. YOUR RULES.</div>
+
+          <div class="game-title">
+            EMPIRE<br>
+            <strong>INDIA</strong>
+          </div>
+
+          <div class="art-bottom">
+            YOUR CITY. YOUR EMPIRE. YOUR RULES.
+          </div>
+
         </div>
 
+
         <div class="game-info">
-          <p class="eyebrow">OPEN-WORLD • LIFE SIMULATOR</p>
+
+          <p class="eyebrow">
+            OPEN-WORLD • LIFE SIMULATOR
+          </p>
+
           <h3>EMPIRE INDIA</h3>
 
           <p>
@@ -160,7 +254,11 @@
             <strong id="priceDisplay">COMING SOON</strong>
           </div>
 
-          <button class="gold-button download-button" id="downloadBtn" disabled>
+          <button
+            class="gold-button download-button"
+            id="downloadBtn"
+            disabled
+          >
             DOWNLOAD NOT AVAILABLE YET
           </button>
 
@@ -168,50 +266,100 @@
             The game file is not connected yet. The download button
             will be enabled when an official build is ready.
           </small>
+
         </div>
+
       </article>
+
     </section>
 
+
+    <!-- NEWS AND UPDATES -->
     <section class="section updates" id="updates">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">FROM THE DEVELOPMENT TEAM</p>
           <h2>NEWS & <span>UPDATES</span></h2>
         </div>
+
       </div>
+
 
       <div class="update-grid">
 
         <div class="update-box">
+
           <span class="update-number">01</span>
+
           <h3>PROJECT ANNOUNCEMENT</h3>
-          <p>EMPIRE INDIA is the first featured game from NATHANI EMPIRE.</p>
+
+          <p>
+            EMPIRE INDIA is the first featured game from
+            <span id="updateCompany">NATHANI EMPIRE</span>.
+          </p>
+
           <span class="tag">PROJECT</span>
+
         </div>
 
+
         <div class="update-box">
+
           <span class="update-number">02</span>
+
           <h3>WEBSITE LAUNCH</h3>
-          <p>MR_KING_009 is being prepared as the official game download portal.</p>
+
+          <p>
+            <span id="updateSiteName">MR_KING_009</span>
+            is being prepared as the official game download portal.
+          </p>
+
           <span class="tag">WEBSITE</span>
+
         </div>
 
+
         <div class="update-box">
+
           <span class="update-number">03</span>
+
           <h3>MORE TO COME</h3>
-          <p>Development news, release details and verified downloads will appear here.</p>
+
+          <p>
+            Development news, release details and verified downloads
+            will appear here.
+          </p>
+
           <span class="tag">UPDATES</span>
+
         </div>
 
       </div>
+
     </section>
 
-    <section class="about-strip" id="about">
-      <p class="eyebrow">THE COMPANY BEHIND THE VISION</p>
-      <h2>NATHANI <span>EMPIRE</span></h2>
-      <p>Independent gaming vision. Built with ambition.</p>
 
+    <!-- ABOUT COMPANY -->
+    <section class="about-strip" id="about">
+
+      <p class="eyebrow">
+        THE COMPANY BEHIND THE VISION
+      </p>
+
+      <h2>
+        <span id="aboutCompanyName">NATHANI EMPIRE</span>
+      </h2>
+
+      <p>
+        Independent gaming vision. Built with ambition.
+      </p>
+
+
+      <!-- INSTAGRAM BUTTON -->
       <div class="instagram-area">
+
         <a
           class="instagram-button"
           href="https://www.instagram.com/MR_NATHANI_009/"
@@ -225,6 +373,7 @@
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
+
             <rect
               x="3"
               y="3"
@@ -249,7 +398,9 @@
               r="1"
               fill="currentColor"
             />
+
           </svg>
+
 
           <span>
             <strong>FOLLOW US ON INSTAGRAM</strong>
@@ -259,18 +410,137 @@
           <span class="instagram-arrow">↗</span>
 
         </a>
+
       </div>
+
     </section>
 
   </main>
 
+
+  <!-- FOOTER -->
   <footer>
-    <span>© <span id="year"></span> NATHANI EMPIRE</span>
-    <span>MR_KING_009 OFFICIAL PORTAL</span>
+
+    <span>
+      © <span id="year"></span>
+      <span id="footerCompany">NATHANI EMPIRE</span>
+    </span>
+
+    <span>
+      <span id="footerSiteName">MR_KING_009</span>
+      OFFICIAL PORTAL
+    </span>
+
     <a href="#home">BACK TO TOP ↑</a>
+
   </footer>
 
+
+  <!-- EXISTING WEBSITE JAVASCRIPT -->
   <script src="script.js"></script>
 
+
+  <!-- ADMIN PANEL WEBSITE SETTINGS CONNECTION -->
+  <script>
+    async function loadWebsiteSettings() {
+
+      const defaultSiteName = "MR_KING_009";
+      const defaultCompanyName = "NATHANI EMPIRE";
+
+      function setText(id, value) {
+        const element = document.getElementById(id);
+
+        if (element) {
+          element.textContent = value;
+        }
+      }
+
+      try {
+
+        const response = await fetch("/api/settings", {
+          method: "GET",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load website settings");
+        }
+
+        const data = await response.json();
+
+        const settings = data.settings || data;
+
+        const siteName =
+          typeof settings.siteName === "string" &&
+          settings.siteName.trim()
+            ? settings.siteName.trim()
+            : defaultSiteName;
+
+        const companyName =
+          typeof settings.companyName === "string" &&
+          settings.companyName.trim()
+            ? settings.companyName.trim()
+            : defaultCompanyName;
+
+
+        // PAGE TITLE
+        document.title = siteName + " | " + companyName;
+
+
+        // META DESCRIPTION
+        const metaDescription =
+          document.getElementById("metaDescription");
+
+        if (metaDescription) {
+          metaDescription.content =
+            siteName + " — Official gaming portal by " + companyName + ".";
+        }
+
+
+        // WEBSITE NAME
+        setText("headerSiteName", siteName);
+        setText("heroSiteName", siteName);
+        setText("updateSiteName", siteName);
+        setText("footerSiteName", siteName);
+
+
+        // COMPANY NAME
+        setText("introCompany", companyName);
+        setText("heroCompanyName", companyName);
+        setText("heroMetaCompany", companyName);
+        setText("gameArtCompany", companyName);
+        setText("updateCompany", companyName);
+        setText("aboutCompanyName", companyName);
+        setText("footerCompany", companyName);
+
+
+        console.log("Website settings loaded successfully.");
+
+      } catch (error) {
+
+        console.error("Website settings error:", error);
+
+        // Default names remain visible if the API is unavailable.
+        document.title =
+          defaultSiteName + " | " + defaultCompanyName;
+
+      }
+
+    }
+
+
+    // CURRENT YEAR
+    const yearElement = document.getElementById("year");
+
+    if (yearElement) {
+      yearElement.textContent = new Date().getFullYear();
+    }
+
+
+    // LOAD SETTINGS
+    loadWebsiteSettings();
+
+  </script>
+
 </body>
-  </html>
+</html>
