@@ -1,410 +1,383 @@
+
+require("dotenv").config();
+
 const express = require("express");
 const session = require("express-session");
+const PgSession = require("connect-pg-simple")(session);
+const { Pool } = require("pg");
+const bcrypt = require("bcryptjs");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const Database = require("better-sqlite3");
-const crypto = require("crypto");
 const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.set("trust proxy", 1);
+if (!process.env.DATABASE_URL ||
+    !process.env.ADMIN_USERNAME ||
+    !process.env.ADMIN_PASSWORD ||
+    !process.env.SESSION_SECRET) {
+  console.error("Missing required environment variables.");
+  process.exit(1);
+}
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+});
 
 app.use(helmet({
   contentSecurityPolicy: false
 }));
 
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "1mb" }));
 
-// ENVIRONMENT SETTINGS
-const ADMIN_USERNAME =
-  process.env.ADMIN_USERNAME || "MR_NATHANI_009";
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const SESSION_SECRET = process.env.SESSION_SECRET;
-
-if (!ADMIN_PASSWORD || !SESSION_SECRET ||
-    SESSION_SECRET.length < 32) {
-  throw new Error(
-    "ADMIN_PASSWORD and SESSION_SECRET are required."
-  );
-}
-
-// DATABASE
-const DB_PATH = process.env.DB_PATH ||
-  path.join(__dirname, "mrking.db");
-
-const db = new Database(DB_PATH);
-
-db.pragma("journal_mode = WAL");
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS settings (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS games (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    download_url TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Coming Soon',
-    downloads INTEGER NOT NULL DEFAULT 0
-  );
-
-  CREATE TABLE IF NOT EXISTS updates (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    text TEXT NOT NULL,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
-  );
-`);
-
-// DEFAULT SETTINGS (never overwrite saved values)
-const saveDefault = db.prepare(`
-  INSERT OR IGNORE INTO settings (key, value)
-  VALUES (?, ?)
-`);
-
-saveDefault.run("siteName", "MR_KING_009");
-saveDefault.run("companyName", "NATHANI EMPIRE");
-
-function getSettings() {
-  return Object.fromEntries(
-    db.prepare("SELECT key, value FROM settings")
-      .all()
-      .map(row => [row.key, row.value])
-  );
-}
-
-// SESSION
 app.use(session({
-  name: "mrking.sid",
-  secret: SESSION_SECRET,
+  store: new PgSession({
+    pool,
+    tableName: "session"
+  }),
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 4 * 60 * 60 * 1000
+    maxAge: 1000 * 60 * 60 * 8
   }
 }));
 
-// RATE LIMIT
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 10,
   standardHeaders: true,
   legacyHeaders: false
 });
 
-// AUTHENTICATION
-function safeEqual(a, b) {
-  const first = crypto.createHash("sha256")
-    .update(a, "utf8").digest();
-
-  const second = crypto.createHash("sha256")
-    .update(b, "utf8").digest();
-
-  return crypto.timingSafeEqual(first, second);
-}
-
-function requireAdmin(req, res, next) {
-  if (!req.session || req.session.isAdmin !== true) {
-    return res.status(401).json({
-      error: "Please login first."
-    });
+function adminOnly(req, res, next) {
+  if (!req.session.admin) {
+    return res.status(401).json({ error: "Admin login required" });
   }
-
   next();
 }
 
-// PUBLIC API
+function clean(value, max = 300) {
+  return String(value || "").trim().slice(0, max);
+}
 
-app.get("/api/settings", (req, res) => {
-  res.json(getSettings());
-});
+async function initDB() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
 
-app.get("/api/games", (req, res) => {
-  const games = db.prepare(`
-    SELECT id, name,
-    download_url AS downloadUrl,
-    status, downloads
-    FROM games ORDER BY id DESC
-  `).all();
+    CREATE TABLE IF NOT EXISTS games (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      image_url TEXT DEFAULT '',
+      download_url TEXT DEFAULT '',
+      status TEXT DEFAULT 'Coming Soon',
+      price_type TEXT DEFAULT 'Free',
+      price NUMERIC DEFAULT 0,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
 
-  res.json(games);
-});
+    CREATE TABLE IF NOT EXISTS updates (
+      id SERIAL PRIMARY KEY,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
 
-app.get("/api/updates", (req, res) => {
-  const updates = db.prepare(`
-    SELECT id, text, created_at AS createdAt
-    FROM updates ORDER BY id DESC LIMIT 30
-  `).all();
+    CREATE TABLE IF NOT EXISTS admins (
+      id SERIAL PRIMARY KEY,
+      username TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL
+    );
+  `);
 
-  res.json(updates);
-});
+  const defaults = {
+    siteName: "MR_KING_009",
+    companyName: "NATHANI EMPIRE",
+    logoUrl: "/assets/mr-king-009-logo.png",
+    instagram: "https://www.instagram.com/MR_NATHANI_009/"
+  };
 
-// ADMIN LOGIN
-
-app.post(
-  "/api/admin/login",
-  loginLimiter,
-  (req, res) => {
-    const { username, password } = req.body || {};
-
-    if (
-      typeof username !== "string" ||
-      typeof password !== "string" ||
-      username.length > 100 ||
-      password.length > 200 ||
-      !safeEqual(username, ADMIN_USERNAME) ||
-      !safeEqual(password, ADMIN_PASSWORD)
-    ) {
-      return res.status(401).json({
-        error: "Invalid username or password."
-      });
-    }
-
-    req.session.regenerate(err => {
-      if (err) {
-        return res.status(500).json({
-          error: "Session creation failed."
-        });
-      }
-
-      req.session.isAdmin = true;
-
-      req.session.save(err => {
-        if (err) {
-          return res.status(500).json({
-            error: "Session save failed."
-          });
-        }
-
-        res.json({ success: true });
-      });
-    });
+  for (const [key, value] of Object.entries(defaults)) {
+    await pool.query(
+      "INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO NOTHING",
+      [key, value]
+    );
   }
-);
 
-// LOGOUT
+  const admin = await pool.query(
+    "SELECT id FROM admins WHERE username=$1",
+    [process.env.ADMIN_USERNAME]
+  );
 
-app.post("/api/admin/logout", requireAdmin, (req, res) => {
-  req.session.destroy(err => {
-    if (err) {
-      return res.status(500).json({
-        error: "Logout failed."
-      });
+  if (!admin.rowCount) {
+    const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+    await pool.query(
+      "INSERT INTO admins(username,password_hash) VALUES($1,$2)",
+      [process.env.ADMIN_USERNAME, hash]
+    );
+  }
+}
+
+app.get("/api/settings", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT key,value FROM settings");
+    const settings = {};
+    result.rows.forEach(row => settings[row.key] = row.value);
+    res.json(settings);
+  } catch {
+    res.status(500).json({ error: "Settings load failed" });
+  }
+});
+
+app.get("/api/games", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM games ORDER BY created_at DESC"
+    );
+    res.json(result.rows);
+  } catch {
+    res.status(500).json({ error: "Games load failed" });
+  }
+});
+
+app.get("/api/updates", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM updates ORDER BY created_at DESC"
+    );
+    res.json(result.rows);
+  } catch {
+    res.status(500).json({ error: "Updates load failed" });
+  }
+});
+
+app.post("/api/admin/login", loginLimiter, async (req, res) => {
+  try {
+    const username = clean(req.body.username, 100);
+    const password = String(req.body.password || "");
+
+    const result = await pool.query(
+      "SELECT * FROM admins WHERE username=$1",
+      [username]
+    );
+
+    if (!result.rowCount ||
+        !await bcrypt.compare(password, result.rows[0].password_hash)) {
+      return res.status(401).json({ error: "Invalid login details" });
     }
 
-    res.clearCookie("mrking.sid");
+    req.session.admin = username;
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: "Login failed" });
+  }
+});
+
+app.post("/api/admin/logout", adminOnly, (req, res) => {
+  req.session.destroy(() => {
     res.json({ success: true });
   });
 });
 
-// DASHBOARD
+app.get("/api/admin/stats", adminOnly, async (req, res) => {
+  const games = await pool.query("SELECT COUNT(*) FROM games");
+  const updates = await pool.query("SELECT COUNT(*) FROM updates");
 
-app.get("/api/admin/stats", requireAdmin, (req, res) => {
-  const games = db.prepare(
-    "SELECT COUNT(*) AS total FROM games"
-  ).get().total;
-
-  const downloads = db.prepare(
-    "SELECT COALESCE(SUM(downloads), 0) AS total FROM games"
-  ).get().total;
-
-  res.json({ games, downloads });
+  res.json({
+    games: Number(games.rows[0].count),
+    updates: Number(updates.rows[0].count)
+  });
 });
 
-// UPDATE WEBSITE AND COMPANY NAME
-
-app.post(
-  "/api/admin/settings",
-  requireAdmin,
-  (req, res) => {
-    const { siteName, companyName } = req.body || {};
-
-    if (siteName !== undefined) {
-      if (
-        typeof siteName !== "string" ||
-        !siteName.trim() ||
-        siteName.length > 60
-      ) {
-        return res.status(400).json({
-          error: "Invalid website name."
-        });
-      }
-
-      saveDefault.run("siteName", siteName.trim());
-
-      db.prepare(`
-        UPDATE settings SET value = ?
-        WHERE key = 'siteName'
-      `).run(siteName.trim());
-    }
-
-    if (companyName !== undefined) {
-      if (
-        typeof companyName !== "string" ||
-        !companyName.trim() ||
-        companyName.length > 80
-      ) {
-        return res.status(400).json({
-          error: "Invalid company name."
-        });
-      }
-
-      db.prepare(`
-        UPDATE settings SET value = ?
-        WHERE key = 'companyName'
-      `).run(companyName.trim());
-    }
-
-    res.json({
-      success: true,
-      settings: getSettings()
-    });
-  }
-);
-
-// ADD GAME
-
-app.post("/api/admin/games", requireAdmin, (req, res) => {
-  const { name, downloadUrl, status } = req.body || {};
-
-  if (
-    typeof name !== "string" ||
-    !name.trim() ||
-    name.length > 100 ||
-    typeof downloadUrl !== "string" ||
-    downloadUrl.length > 2000 ||
-    !["Live", "Coming Soon"].includes(status)
-  ) {
-    return res.status(400).json({
-      error: "Invalid game details."
-    });
-  }
-
-  let url;
-
+app.post("/api/admin/settings", adminOnly, async (req, res) => {
   try {
-    url = new URL(downloadUrl);
+    const allowed = ["siteName", "companyName", "logoUrl", "instagram"];
+
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) {
+        const value = clean(req.body[key], 500);
+
+        if (key === "logoUrl" &&
+            value &&
+            !value.startsWith("/") &&
+            !value.startsWith("https://")) {
+          return res.status(400).json({
+            error: "Logo must be a relative path or HTTPS URL"
+          });
+        }
+
+        await pool.query(
+          "INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=$2",
+          [key, value]
+        );
+      }
+    }
+
+    res.json({ success: true });
   } catch {
-    return res.status(400).json({
-      error: "Invalid download URL."
-    });
+    res.status(500).json({ error: "Settings save failed" });
   }
-
-  if (url.protocol !== "https:") {
-    return res.status(400).json({
-      error: "HTTPS download URL required."
-    });
-  }
-
-  const result = db.prepare(`
-    INSERT INTO games (name, download_url, status)
-    VALUES (?, ?, ?)
-  `).run(name.trim(), url.toString(), status);
-
-  res.json({
-    success: true,
-    id: result.lastInsertRowid
-  });
 });
 
-// DELETE GAME
+app.post("/api/admin/password", adminOnly, async (req, res) => {
+  try {
+    const current = String(req.body.currentPassword || "");
+    const next = String(req.body.newPassword || "");
 
-app.delete(
-  "/api/admin/games/:id",
-  requireAdmin,
-  (req, res) => {
-    const id = Number(req.params.id);
-
-    if (!Number.isSafeInteger(id) || id < 1) {
+    if (next.length < 10) {
       return res.status(400).json({
-        error: "Invalid game ID."
+        error: "New password must be at least 10 characters"
       });
     }
 
-    const result = db.prepare(
-      "DELETE FROM games WHERE id = ?"
-    ).run(id);
+    const result = await pool.query(
+      "SELECT password_hash FROM admins WHERE username=$1",
+      [req.session.admin]
+    );
 
-    res.json({ success: result.changes > 0 });
-  }
-);
-
-// PUBLISH UPDATE
-
-app.post("/api/admin/updates", requireAdmin, (req, res) => {
-  const { text } = req.body || {};
-
-  if (
-    typeof text !== "string" ||
-    !text.trim() ||
-    text.length > 1000
-  ) {
-    return res.status(400).json({
-      error: "Invalid update."
-    });
-  }
-
-  const result = db.prepare(
-    "INSERT INTO updates (text) VALUES (?)"
-  ).run(text.trim());
-
-  res.json({
-    success: true,
-    id: result.lastInsertRowid
-  });
-});
-
-// DELETE UPDATE
-
-app.delete(
-  "/api/admin/updates/:id",
-  requireAdmin,
-  (req, res) => {
-    const id = Number(req.params.id);
-
-    if (!Number.isSafeInteger(id) || id < 1) {
-      return res.status(400).json({
-        error: "Invalid update ID."
-      });
+    if (!await bcrypt.compare(current, result.rows[0].password_hash)) {
+      return res.status(401).json({ error: "Current password incorrect" });
     }
 
-    const result = db.prepare(
-      "DELETE FROM updates WHERE id = ?"
-    ).run(id);
+    const hash = await bcrypt.hash(next, 12);
 
-    res.json({ success: result.changes > 0 });
+    await pool.query(
+      "UPDATE admins SET password_hash=$1 WHERE username=$2",
+      [hash, req.session.admin]
+    );
+
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: "Password update failed" });
   }
-);
-
-// STATIC WEBSITE FILES
-app.use(express.static(__dirname));
-
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.get("/admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "admin.html"));
+app.post("/api/admin/games", adminOnly, async (req, res) => {
+  try {
+    const name = clean(req.body.name, 150);
+    if (!name) return res.status(400).json({ error: "Game name required" });
+
+    const priceType = req.body.priceType === "Paid" ? "Paid" : "Free";
+    const price = priceType === "Paid" ? Number(req.body.price) : 0;
+
+    if (!Number.isFinite(price) || price < 0) {
+      return res.status(400).json({ error: "Invalid price" });
+    }
+
+    const result = await pool.query(`
+      INSERT INTO games(name,description,image_url,download_url,status,price_type,price)
+      VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *
+    `, [
+      name,
+      clean(req.body.description, 2000),
+      clean(req.body.imageUrl, 1000),
+      clean(req.body.downloadUrl, 1000),
+      clean(req.body.status, 50) || "Coming Soon",
+      priceType,
+      price
+    ]);
+
+    res.json(result.rows[0]);
+  } catch {
+    res.status(500).json({ error: "Game save failed" });
+  }
 });
 
-// ERROR HANDLER
+app.put("/api/admin/games/:id", adminOnly, async (req, res) => {
+  const id = Number(req.params.id);
+  const name = clean(req.body.name, 150);
+  const priceType = req.body.priceType === "Paid" ? "Paid" : "Free";
+  const price = priceType === "Paid" ? Number(req.body.price) : 0;
+
+  if (!Number.isInteger(id) || id < 1 || !name ||
+      !Number.isFinite(price) || price < 0) {
+    return res.status(400).json({ error: "Invalid game data" });
+  }
+
+  const result = await pool.query(`
+    UPDATE games SET name=$1,description=$2,image_url=$3,
+    download_url=$4,status=$5,price_type=$6,price=$7
+    WHERE id=$8 RETURNING *
+  `, [
+    name,
+    clean(req.body.description, 2000),
+    clean(req.body.imageUrl, 1000),
+    clean(req.body.downloadUrl, 1000),
+    clean(req.body.status, 50),
+    priceType,
+    price,
+    id
+  ]);
+
+  if (!result.rowCount) return res.status(404).json({ error: "Game not found" });
+  res.json(result.rows[0]);
+});
+
+app.delete("/api/admin/games/:id", adminOnly, async (req, res) => {
+  await pool.query("DELETE FROM games WHERE id=$1", [Number(req.params.id)]);
+  res.json({ success: true });
+});
+
+app.post("/api/admin/updates", adminOnly, async (req, res) => {
+  const title = clean(req.body.title, 200);
+  const content = clean(req.body.content, 3000);
+
+  if (!title || !content) {
+    return res.status(400).json({ error: "Title and content required" });
+  }
+
+  const result = await pool.query(
+    "INSERT INTO updates(title,content) VALUES($1,$2) RETURNING *",
+    [title, content]
+  );
+
+  res.json(result.rows[0]);
+});
+
+app.put("/api/admin/updates/:id", adminOnly, async (req, res) => {
+  const result = await pool.query(
+    "UPDATE updates SET title=$1,content=$2 WHERE id=$3 RETURNING *",
+    [
+      clean(req.body.title, 200),
+      clean(req.body.content, 3000),
+      Number(req.params.id)
+    ]
+  );
+
+  if (!result.rowCount) return res.status(404).json({ error: "Update not found" });
+  res.json(result.rows[0]);
+});
+
+app.delete("/api/admin/updates/:id", adminOnly, async (req, res) => {
+  await pool.query("DELETE FROM updates WHERE id=$1", [Number(req.params.id)]);
+  res.json({ success: true });
+});
+
+// Only serve intended public files; never expose server.js or database files.
+app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
+app.get("/admin.html", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
+app.get("/script.js", (req, res) => res.sendFile(path.join(__dirname, "script.js")));
+app.get("/style.css", (req, res) => res.sendFile(path.join(__dirname, "style.css")));
+app.use("/assets", express.static(path.join(__dirname, "assets")));
+
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({
-    error: "Internal server error."
-  });
+  res.status(500).json({ error: "Internal server error" });
 });
 
-// START SERVER
-app.listen(PORT, () => {
-  console.log(
-    `MR_KING_009 is running on port ${PORT}`
-  );
+initDB().then(() => {
+  app.listen(PORT, () => console.log("MR_KING_009 running on port " + PORT));
+}).catch(err => {
+  console.error("Database initialization failed:", err);
+  process.exit(1);
 });
