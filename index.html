@@ -3,85 +3,257 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08070d">
 <title>MR_KING_009 | NATHANI EMPIRE</title>
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="MR_KING_009 - A premium gaming platform by NATHANI EMPIRE.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root{
+ --bg:#08070d;--panel:#11101a;--gold:#e7bd65;
+ --gold2:#fff0bd;--purple:#a855f7;--muted:#aaa6b5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:white;font-family:'Rajdhani',sans-serif;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{font:inherit}
+.container{width:min(1160px,91%);margin:auto}
+.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff17;background:#090810ed;position:sticky;top:0;z-index:10;padding:0 5%;backdrop-filter:blur(14px)}
+.brand{font-family:Orbitron,sans-serif;font-size:19px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+.brand span{color:white}
+nav{display:flex;gap:27px;align-items:center}
+nav a{font-size:17px;font-weight:700;color:#ddd;transition:.2s}
+nav a:hover{color:var(--gold)}
+.insta{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border:1px solid var(--gold);border-radius:7px;color:var(--gold);font-weight:700}
+.insta:hover{background:var(--gold);color:#100d08}
+.menu{display:none;background:none;color:white;border:0;font-size:27px}
+.hero{min-height:610px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 45%,#7124a64d,transparent 38%),radial-gradient(ellipse at 75% 80%,#d9a83c24,transparent 42%),linear-gradient(110deg,#090810 20%,#171020 70%,#090810)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090810 5%,#090810d9 47%,transparent),repeating-linear-gradient(120deg,transparent 0 70px,#ffffff06 71px 72px)}
+.hero-content{position:relative;z-index:1;padding:85px 0;max-width:690px}
+.eyebrow{color:var(--gold);letter-spacing:5px;font-weight:700;font-size:14px;margin-bottom:22px}
+.hero h1{font-family:Orbitron,sans-serif;font-size:clamp(39px,7vw,76px);line-height:1.12;font-weight:900;letter-spacing:-2px}
+.hero h1 span{color:var(--gold);text-shadow:0 0 35px #d9a83c66}
+.hero h2{font-family:Orbitron,sans-serif;font-size:clamp(16px,2vw,23px);letter-spacing:5px;color:#d9b8ff;margin:20px 0}
+.hero p{font-size:21px;color:#c7c1d0;max-width:540px;line-height:1.5}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+.btn{padding:14px 24px;border-radius:6px;font-weight:800;letter-spacing:1px;display:inline-block}
+.btn-gold{background:linear-gradient(110deg,#b78330,#ffe6a1,#c18b35);color:#17100a;box-shadow:0 0 28px #e7bd6533}
+.btn-outline{border:1px solid #a855f7;color:#e3c5ff;background:#a855f714}
+.hero-mark{position:absolute;right:5%;top:50%;transform:translateY(-50%);font-family:Orbitron,sans-serif;font-size:clamp(100px,19vw,240px);font-weight:900;color:#ffffff08;line-height:1;pointer-events:none}
+.section{padding:85px 0}
+.section-head{text-align:center;margin-bottom:42px}
+.kicker{color:var(--purple);letter-spacing:4px;font-size:13px;font-weight:800}
+.section-head h2{font-family:Orbitron,sans-serif;font-size:clamp(25px,4vw,38px);margin:12px 0;color:var(--gold)}
+.section-head p{color:var(--muted);font-size:18px}
+.feature{display:grid;grid-template-columns:1.1fr .9fr;border:1px solid #c69a4c55;border-radius:15px;overflow:hidden;background:linear-gradient(120deg,#17121f,#0d0c13);box-shadow:0 15px 55px #0008}
+.feature-art{min-height:330px;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 45%,#873bd255,transparent 45%),linear-gradient(140deg,#171021,#08070d)}
+.feature-art strong{font-family:Orbitron,sans-serif;font-size:clamp(30px,5vw,55px);color:var(--gold);text-shadow:0 0 28px #d9a83c66}
+.feature-art small{display:block;color:#c8b4e4;letter-spacing:5px;margin-top:12px}
+.feature-info{padding:40px;display:flex;flex-direction:column;justify-content:center}
+.tag{color:#c89aff;font-weight:800;letter-spacing:3px;font-size:13px}
+.feature-info h3{font-family:Orbitron,sans-serif;font-size:30px;margin:15px 0;color:white}
+.feature-info p{font-size:19px;color:#bcb6c6;line-height:1.5}
+.meta{margin:18px 0;color:var(--gold);font-size:16px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--panel);border:1px solid #ffffff18;border-radius:12px;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-6px);border-color:#d9a83c88;box-shadow:0 12px 35px #a855f722}
+.card-art{height:170px;display:grid;place-items:center;background:radial-gradient(circle,#723b9c55,transparent 65%),#17121e;color:var(--gold);font-family:Orbitron,sans-serif;font-size:26px}
+.card-body{padding:22px}
+.card h3{font-family:Orbitron,sans-serif;font-size:18px;color:var(--gold);margin-bottom:10px}
+.card p{font-size:17px;color:var(--muted);line-height:1.45}
+.card .btn{margin-top:17px;font-size:14px;padding:10px 15px}
+.empty{text-align:center;padding:35px;color:var(--muted);border:1px dashed #ffffff30;border-radius:10px;grid-column:1/-1}
+.about{background:linear-gradient(100deg,#181020,#100e17);border-top:1px solid #a855f733;border-bottom:1px solid #d9a83c33;text-align:center}
+.about h2{font-family:Orbitron,sans-serif;color:var(--gold);font-size:28px;margin-bottom:15px}
+.about p{color:#c4bfcc;font-size:19px;max-width:720px;margin:auto;line-height:1.6}
+footer{padding:35px 5%;text-align:center;background:#050509;border-top:1px solid #ffffff15}
+footer .brand{display:block;margin-bottom:14px}
+footer p{color:var(--muted);font-size:16px;margin:12px 0}
+footer .insta{margin:10px auto}
+@media(max-width:760px){
+ .topbar{height:68px}.menu{display:block}
+ nav{display:none;position:absolute;top:68px;left:0;right:0;background:#100d18;padding:22px;flex-direction:column;border-bottom:1px solid #ffffff22}
+ .topbar.open nav{display:flex}
+ .topbar>.insta{display:none}
+ .hero{min-height:560px}
+ .hero-content{padding:75px 0}
+ .hero-mark{right:-20%;opacity:.6}
+ .feature{grid-template-columns:1fr}
+ .feature-art{min-height:220px}
+ .feature-info{padding:27px}
+ .cards{grid-template-columns:1fr}
+ .section{padding:65px 0}
+}
+</style>
 </head>
 <body>
 
-<div class="intro" id="intro">
-  <div class="intro-glow"></div>
-  <img class="intro-logo" src="assets/mr-king-009-logo.png" alt="Logo">
-  <p class="eyebrow" id="introCompany">NATHANI EMPIRE PRESENTS</p>
-  <h1>WELCOME TO <span id="introName">MR_KING_009</span></h1>
-  <button class="gold-button" id="enterBtn">ENTER YOUR EMPIRE →</button>
-  <button class="skip" id="skipBtn">SKIP INTRO</button>
-</div>
-
-<header class="topbar">
-  <a class="brand" href="#">
-    <img id="brandLogo" src="assets/mr-king-009-logo.png" alt="Logo">
-    <span id="brandName">MR_KING_009</span>
-  </a>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#games">Games</a>
-    <a href="#updates">Updates</a>
-    <a href="#about">About</a>
-  </nav>
-  <button class="menu-btn" id="menuBtn">☰</button>
+<header class="topbar" id="topbar">
+ <a class="brand" href="#">MR_KING_<span>009</span></a>
+ <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+ <nav>
+  <a href="#home">HOME</a>
+  <a href="#games">GAMES</a>
+  <a href="#updates">UPDATES</a>
+  <a href="#about">ABOUT</a>
+ </nav>
+ <a class="insta" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">◎ INSTAGRAM</a>
 </header>
 
+<main>
 <section class="hero" id="home">
-  <div class="hero-shade"></div>
+ <div class="hero-mark">009</div>
+ <div class="container">
   <div class="hero-content">
-    <p class="eyebrow" id="heroCompany">NATHANI EMPIRE PRESENTS</p>
-    <h1>YOUR GAME.<br><span>YOUR EMPIRE.</span></h1>
-    <h2 class="hero-brand-name" id="heroName">MR_KING_009</h2>
-    <p class="company-name">POWERED BY <strong id="heroCompanyName">NATHANI EMPIRE</strong></p>
-    <p class="hero-copy">Discover worlds. Play your way. Enter the next generation of gaming with NATHANI EMPIRE.</p>
-    <div class="hero-actions">
-      <a href="#games" class="gold-button">EXPLORE GAMES →</a>
-      <a href="#updates" class="outline-button">LATEST UPDATES</a>
-    </div>
-    <div class="hero-meta"><span class="live-dot"></span> GAMING PLATFORM <i></i> ANDROID GAMES</div>
+   <div class="eyebrow">NATHANI EMPIRE PRESENTS</div>
+   <h1>ENTER YOUR<br><span>EMPIRE</span></h1>
+   <h2>MR_KING_009</h2>
+   <p>Your city. Your empire. Your rules. Discover a new world of gaming, creativity and freedom.</p>
+   <div class="actions">
+    <a class="btn btn-gold" href="#games">EXPLORE GAMES ↗</a>
+    <a class="btn btn-outline" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">FOLLOW ON INSTAGRAM</a>
+   </div>
   </div>
-  <div class="hero-mark">KING<span>009</span></div>
+ </div>
 </section>
 
 <section class="section" id="games">
-  <div class="section-heading">
-    <div><p class="eyebrow">ENTER THE BATTLE</p><h2>FEATURED <span>GAMES</span></h2></div>
-    <p class="section-note">Discover your next world.</p>
+ <div class="container">
+  <div class="section-head">
+   <div class="kicker">THE NEXT GENERATION</div>
+   <h2>FEATURED GAME</h2>
+   <p>Enter a world where your choices shape your empire.</p>
   </div>
-  <div class="game-grid" id="gameGrid">
-    <p class="section-note">Loading games...</p>
+  <div class="feature">
+   <div class="feature-art"><div><strong>EMPIRE INDIA</strong><small>MAHARAJ CITY</small></div></div>
+   <div class="feature-info">
+    <div class="tag">NATHANI EMPIRE ORIGINAL</div>
+    <h3>EMPIRE INDIA</h3>
+    <p>An open-world life simulator. Explore Maharaj City, build your journey and create your own empire.</p>
+    <div class="meta">ANDROID • OPEN WORLD • IN DEVELOPMENT</div>
+    <span class="btn btn-outline">COMING SOON</span>
+   </div>
   </div>
+  <div class="cards" id="gameGrid" style="margin-top:25px">
+   <div class="empty">Loading games...</div>
+  </div>
+ </div>
 </section>
 
-<section class="section updates" id="updates">
-  <div class="section-heading">
-    <div><p class="eyebrow">STAY IN THE LOOP</p><h2>NEWS & <span>UPDATES</span></h2></div>
-    <p class="section-note">Latest announcements from our empire.</p>
+<section class="section" id="updates" style="background:#0c0a12">
+ <div class="container">
+  <div class="section-head">
+   <div class="kicker">LATEST NEWS</div>
+   <h2>EMPIRE UPDATES</h2>
+   <p>Latest announcements from NATHANI EMPIRE.</p>
   </div>
-  <div class="update-grid" id="updateGrid">
-    <p class="section-note">Loading updates...</p>
+  <div class="cards" id="updateGrid">
+   <div class="empty">Loading updates...</div>
   </div>
+ </div>
 </section>
 
-<section class="about-strip" id="about">
-  <p class="eyebrow">BUILT FOR GAMERS</p>
-  <h2 id="aboutCompany">NATHANI <span>EMPIRE</span></h2>
-  <p>YOUR CITY. YOUR EMPIRE. YOUR RULES.</p>
+<section class="section about" id="about">
+ <div class="container">
+  <div class="kicker">THE COMPANY</div>
+  <h2 id="aboutCompany">NATHANI EMPIRE</h2>
+  <p>A gaming platform built with ambition. We create experiences where every player can explore, build and rule their own world.</p>
+  <div class="actions" style="justify-content:center">
+   <a class="insta" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">◎ FOLLOW @MR_NATHANI_009</a>
+  </div>
+ </div>
 </section>
+</main>
 
 <footer>
-  <span id="footerCompany">NATHANI EMPIRE</span>
-  <span>© <b id="year"></b> <span id="footerName">MR_KING_009</span></span>
-  <a id="instagramLink" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">INSTAGRAM ↗</a>
+ <a class="brand" href="#">MR_KING_<span>009</span></a>
+ <p>A GAMING PLATFORM BY NATHANI EMPIRE</p>
+ <a class="insta" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">◎ INSTAGRAM @MR_NATHANI_009</a>
+ <p>© <span id="year"></span> NATHANI EMPIRE. ALL RIGHTS RESERVED.</p>
 </footer>
 
-<script src="script.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+$("menuBtn").addEventListener("click", () => $("topbar").classList.toggle("open"));
+document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => $("topbar").classList.remove("open")));
+
+function makeCard(title, description, buttonText, url, artText) {
+ const card = document.createElement("article");
+ card.className = "card";
+ const art = document.createElement("div");
+ art.className = "card-art";
+ art.textContent = artText || "NATHANI EMPIRE";
+ const body = document.createElement("div");
+ body.className = "card-body";
+ const h = document.createElement("h3");
+ h.textContent = title || "Untitled";
+ const p = document.createElement("p");
+ p.textContent = description || "";
+ body.append(h,p);
+ if (url && /^https:\/\//i.test(url)) {
+  const a = document.createElement("a");
+  a.className = "btn btn-gold";
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = buttonText || "VIEW";
+  body.append(a);
+ }
+ card.append(art,body);
+ return card;
+}
+
+async function loadContent() {
+ try {
+  const [gamesRes, updatesRes, settingsRes] = await Promise.all([
+   fetch("/api/games"),
+   fetch("/api/updates"),
+   fetch("/api/settings")
+  ]);
+
+  if (settingsRes.ok) {
+   const settings = await settingsRes.json();
+   const company = settings.companyName || settings.company_name;
+   if (company) $("aboutCompany").textContent = company;
+   const site = settings.siteName || settings.site_name;
+   if (site) document.title = site + " | NATHANI EMPIRE";
+  }
+
+  if (gamesRes.ok) {
+   const games = await gamesRes.json();
+   const grid = $("gameGrid");
+   grid.replaceChildren();
+   if (Array.isArray(games) && games.length) {
+    games.forEach(g => {
+     const status = String(g.status || "").toLowerCase();
+     const url = status === "available" || status === "live" ? g.download_url : "";
+     grid.append(makeCard(g.name, g.description, url ? "DOWNLOAD GAME" : (g.status || "COMING SOON"), url, g.name));
+    });
+   } else {
+    grid.innerHTML = '<div class="empty">More games are coming soon. Stay tuned!</div>';
+   }
+  }
+
+  if (updatesRes.ok) {
+   const updates = await updatesRes.json();
+   const grid = $("updateGrid");
+   grid.replaceChildren();
+   if (Array.isArray(updates) && updates.length) {
+    updates.forEach(u => grid.append(makeCard("EMPIRE NEWS", u.text || u.title || u.description, "LATEST UPDATE", "", "NEWS")));
+   } else {
+    grid.innerHTML = '<div class="empty">No updates published yet. Check back soon!</div>';
+   }
+  }
+ } catch (error) {
+  $("gameGrid").textContent = "Games are temporarily unavailable.";
+  $("updateGrid").textContent = "Updates are temporarily unavailable.";
+ }
+}
+loadContent();
+</script>
 </body>
 </html>
