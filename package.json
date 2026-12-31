@@ -1,8 +1,8 @@
 
 {
   "name": "mr-king-009",
-  "version": "1.0.0",
-  "description": "MR_KING_009 Gaming Website by NATHANI EMPIRE",
+  "version": "2.0.0",
+  "description": "MR_KING_009 Ultra Premium Gaming Portal by NATHANI EMPIRE",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -13,8 +13,9 @@
   "dependencies": {
     "express": "^5.1.0",
     "express-session": "^1.18.2",
+    "connect-pg-simple": "^10.0.0",
+    "pg": "^8.16.3",
     "bcryptjs": "^3.0.2",
-    "better-sqlite3": "^12.2.0",
     "helmet": "^8.1.0",
     "express-rate-limit": "^8.0.1",
     "dotenv": "^16.6.1"
