@@ -1,259 +1,72 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08070d">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080609">
 <title>MR_KING_009 | NATHANI EMPIRE</title>
-<meta name="description" content="MR_KING_009 - A premium gaming platform by NATHANI EMPIRE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
-
-:root{
- --bg:#08070d;--panel:#11101a;--gold:#e7bd65;
- --gold2:#fff0bd;--purple:#a855f7;--muted:#aaa6b5;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:white;font-family:'Rajdhani',sans-serif;overflow-x:hidden}
-a{text-decoration:none;color:inherit}
-button{font:inherit}
-.container{width:min(1160px,91%);margin:auto}
-.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff17;background:#090810ed;position:sticky;top:0;z-index:10;padding:0 5%;backdrop-filter:blur(14px)}
-.brand{font-family:Orbitron,sans-serif;font-size:19px;font-weight:900;letter-spacing:1px;color:var(--gold)}
-.brand span{color:white}
-nav{display:flex;gap:27px;align-items:center}
-nav a{font-size:17px;font-weight:700;color:#ddd;transition:.2s}
-nav a:hover{color:var(--gold)}
-.insta{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border:1px solid var(--gold);border-radius:7px;color:var(--gold);font-weight:700}
-.insta:hover{background:var(--gold);color:#100d08}
-.menu{display:none;background:none;color:white;border:0;font-size:27px}
-.hero{min-height:610px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 45%,#7124a64d,transparent 38%),radial-gradient(ellipse at 75% 80%,#d9a83c24,transparent 42%),linear-gradient(110deg,#090810 20%,#171020 70%,#090810)}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090810 5%,#090810d9 47%,transparent),repeating-linear-gradient(120deg,transparent 0 70px,#ffffff06 71px 72px)}
-.hero-content{position:relative;z-index:1;padding:85px 0;max-width:690px}
-.eyebrow{color:var(--gold);letter-spacing:5px;font-weight:700;font-size:14px;margin-bottom:22px}
-.hero h1{font-family:Orbitron,sans-serif;font-size:clamp(39px,7vw,76px);line-height:1.12;font-weight:900;letter-spacing:-2px}
-.hero h1 span{color:var(--gold);text-shadow:0 0 35px #d9a83c66}
-.hero h2{font-family:Orbitron,sans-serif;font-size:clamp(16px,2vw,23px);letter-spacing:5px;color:#d9b8ff;margin:20px 0}
-.hero p{font-size:21px;color:#c7c1d0;max-width:540px;line-height:1.5}
-.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
-.btn{padding:14px 24px;border-radius:6px;font-weight:800;letter-spacing:1px;display:inline-block}
-.btn-gold{background:linear-gradient(110deg,#b78330,#ffe6a1,#c18b35);color:#17100a;box-shadow:0 0 28px #e7bd6533}
-.btn-outline{border:1px solid #a855f7;color:#e3c5ff;background:#a855f714}
-.hero-mark{position:absolute;right:5%;top:50%;transform:translateY(-50%);font-family:Orbitron,sans-serif;font-size:clamp(100px,19vw,240px);font-weight:900;color:#ffffff08;line-height:1;pointer-events:none}
-.section{padding:85px 0}
-.section-head{text-align:center;margin-bottom:42px}
-.kicker{color:var(--purple);letter-spacing:4px;font-size:13px;font-weight:800}
-.section-head h2{font-family:Orbitron,sans-serif;font-size:clamp(25px,4vw,38px);margin:12px 0;color:var(--gold)}
-.section-head p{color:var(--muted);font-size:18px}
-.feature{display:grid;grid-template-columns:1.1fr .9fr;border:1px solid #c69a4c55;border-radius:15px;overflow:hidden;background:linear-gradient(120deg,#17121f,#0d0c13);box-shadow:0 15px 55px #0008}
-.feature-art{min-height:330px;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 45%,#873bd255,transparent 45%),linear-gradient(140deg,#171021,#08070d)}
-.feature-art strong{font-family:Orbitron,sans-serif;font-size:clamp(30px,5vw,55px);color:var(--gold);text-shadow:0 0 28px #d9a83c66}
-.feature-art small{display:block;color:#c8b4e4;letter-spacing:5px;margin-top:12px}
-.feature-info{padding:40px;display:flex;flex-direction:column;justify-content:center}
-.tag{color:#c89aff;font-weight:800;letter-spacing:3px;font-size:13px}
-.feature-info h3{font-family:Orbitron,sans-serif;font-size:30px;margin:15px 0;color:white}
-.feature-info p{font-size:19px;color:#bcb6c6;line-height:1.5}
-.meta{margin:18px 0;color:var(--gold);font-size:16px;font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.card{background:var(--panel);border:1px solid #ffffff18;border-radius:12px;overflow:hidden;transition:.25s}
-.card:hover{transform:translateY(-6px);border-color:#d9a83c88;box-shadow:0 12px 35px #a855f722}
-.card-art{height:170px;display:grid;place-items:center;background:radial-gradient(circle,#723b9c55,transparent 65%),#17121e;color:var(--gold);font-family:Orbitron,sans-serif;font-size:26px}
-.card-body{padding:22px}
-.card h3{font-family:Orbitron,sans-serif;font-size:18px;color:var(--gold);margin-bottom:10px}
-.card p{font-size:17px;color:var(--muted);line-height:1.45}
-.card .btn{margin-top:17px;font-size:14px;padding:10px 15px}
-.empty{text-align:center;padding:35px;color:var(--muted);border:1px dashed #ffffff30;border-radius:10px;grid-column:1/-1}
-.about{background:linear-gradient(100deg,#181020,#100e17);border-top:1px solid #a855f733;border-bottom:1px solid #d9a83c33;text-align:center}
-.about h2{font-family:Orbitron,sans-serif;color:var(--gold);font-size:28px;margin-bottom:15px}
-.about p{color:#c4bfcc;font-size:19px;max-width:720px;margin:auto;line-height:1.6}
-footer{padding:35px 5%;text-align:center;background:#050509;border-top:1px solid #ffffff15}
-footer .brand{display:block;margin-bottom:14px}
-footer p{color:var(--muted);font-size:16px;margin:12px 0}
-footer .insta{margin:10px auto}
-@media(max-width:760px){
- .topbar{height:68px}.menu{display:block}
- nav{display:none;position:absolute;top:68px;left:0;right:0;background:#100d18;padding:22px;flex-direction:column;border-bottom:1px solid #ffffff22}
- .topbar.open nav{display:flex}
- .topbar>.insta{display:none}
- .hero{min-height:560px}
- .hero-content{padding:75px 0}
- .hero-mark{right:-20%;opacity:.6}
- .feature{grid-template-columns:1fr}
- .feature-art{min-height:220px}
- .feature-info{padding:27px}
- .cards{grid-template-columns:1fr}
- .section{padding:65px 0}
-}
+:root{--bg:#080609;--panel:#111016;--gold:#ffc400;--gold2:#ff8a00;--purple:#a100ff;--white:#f7f5fa;--muted:#b8b2c2;--line:#6e4b08}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Rajdhani,Arial,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}
+.site-header{height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,56px);background:rgba(5,5,8,.97);border-bottom:2px solid var(--gold);box-shadow:0 5px 25px #ffb00035;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Barlow Condensed',sans-serif;font-weight:900;line-height:.9}.crown{font-size:38px;color:var(--gold);filter:drop-shadow(0 0 8px #ffb000)}.brand-name{font-size:25px;letter-spacing:1px}.brand-name small{display:block;color:var(--gold);font-size:11px;letter-spacing:4px;text-align:center}
+.nav{display:flex;align-items:center;gap:clamp(8px,1.5vw,25px);font-weight:700;font-size:17px}.nav a{padding:10px 12px;border-radius:10px}.nav a:hover,.nav a.active{background:linear-gradient(110deg,var(--gold),#ff8a00);color:#090609;box-shadow:0 0 18px #ffb00070}.admin-link{border:1px solid var(--gold);color:var(--gold);padding:9px 15px;border-radius:8px;font-weight:700}.menu-btn{display:none;background:none;border:1px solid var(--gold);color:var(--gold);font-size:22px;border-radius:8px;padding:5px 11px}
+.hero{min-height:470px;position:relative;display:flex;align-items:center;overflow:hidden;border-bottom:2px solid var(--gold);isolation:isolate;background:radial-gradient(ellipse at 70% 50%,#a44c08 0,#4a1c16 18%,transparent 48%),radial-gradient(ellipse at 92% 25%,#480071 0,transparent 42%),linear-gradient(115deg,#050508 10%,#171019 58%,#09060d)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,transparent 0 70px,#ffb00009 71px 73px),radial-gradient(ellipse at 65% 100%,#ff9d0045,transparent 45%),linear-gradient(90deg,#050508 0%,transparent 65%,#08060955)}
+.hero:after{content:"009";position:absolute;right:3%;top:1%;z-index:-1;font-family:'Barlow Condensed';font-weight:900;font-size:clamp(190px,30vw,390px);color:white;opacity:.045;line-height:1}
+.hero-inner{width:min(1250px,92%);margin:auto;position:relative;z-index:3;padding:62px 0}.eyebrow{font-weight:700;color:var(--gold);letter-spacing:5px;font-size:14px}
+.hero h1{font-family:'Barlow Condensed';font-size:clamp(52px,8vw,105px);line-height:.83;margin:14px 0 8px;font-weight:900;letter-spacing:-1px;text-transform:uppercase;text-shadow:4px 5px 0 #000}.hero h1 span{color:var(--gold);text-shadow:0 0 22px #ffb00085}
+.hero h2{font-family:'Barlow Condensed';font-size:clamp(31px,5vw,60px);margin:0 0 12px;font-weight:900}.hero h2 em{font-style:normal;color:var(--gold)}.hero p{font-size:19px;max-width:470px;color:#e5e0e9;margin:0 0 24px}
+.actions{display:flex;gap:14px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 21px;border-radius:9px;font-weight:800;font-size:17px;border:1px solid var(--gold);background:linear-gradient(110deg,#ffe05a,#ff9c00);color:#100b03;box-shadow:0 0 17px #ffb0004d}.btn.outline{background:#090609d9;color:var(--gold)}
+.live{margin-top:18px;font-size:15px;color:#ddd}.live i{display:inline-block;width:9px;height:9px;background:#19e75b;border-radius:50%;box-shadow:0 0 10px #19e75b;margin-right:7px}
+.hero-art{position:absolute;right:16%;bottom:0;width:min(34%,430px);height:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:1}
+.warrior{height:88%;width:75%;position:relative;filter:drop-shadow(0 0 24px #ff9c0080)}
+.warrior .head{position:absolute;top:4%;left:28%;width:45%;height:22%;border-radius:48% 48% 38% 38%;background:linear-gradient(110deg,#161923,#59606c 35%,#10131a 70%);border:5px solid #777b82;box-shadow:inset -12px -5px 0 #050609,0 8px 15px #000}
+.warrior .visor{position:absolute;top:14%;left:25%;width:53%;height:8%;border-radius:4px;background:linear-gradient(90deg,#030509,#87919c 50%,#05070b);border:3px solid #a9a9a9;transform:rotate(-5deg)}
+.warrior .body{position:absolute;top:27%;left:13%;width:76%;height:64%;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);background:linear-gradient(90deg,#10131a,#e2ded4 22%,#a8a49d 50%,#eee9df 75%,#10131a);border:3px solid #20222a}
+.warrior .tie{position:absolute;top:31%;left:47%;width:10%;height:36%;background:linear-gradient(#111,#050505);clip-path:polygon(25% 0,75% 0,100% 80%,50% 100%,0 80%)}
+.warrior .strap{position:absolute;top:28%;left:19%;width:9%;height:63%;background:#191a20;transform:rotate(13deg);border:2px solid #777}
+.warrior .arm{position:absolute;top:36%;width:18%;height:54%;background:linear-gradient(90deg,#d4cfc4,#6e6c69);border-radius:18px;z-index:-1}.warrior .arm.left{left:4%;transform:rotate(12deg)}.warrior .arm.right{right:3%;transform:rotate(-12deg)}
+.hero-tag{position:absolute;right:4%;top:37%;font-family:'Barlow Condensed';font-weight:900;font-size:clamp(32px,5vw,66px);line-height:.8;transform:rotate(-8deg);color:white;text-shadow:3px 4px #000;z-index:2}.hero-tag span{color:var(--gold);font-size:1.35em}
+.section{width:min(1250px,92%);margin:0 auto;padding:29px 0 32px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:17px}.section h2{font-family:'Barlow Condensed';font-size:clamp(31px,4vw,45px);line-height:1;margin:0;text-transform:uppercase;font-weight:900}.section h2 span{color:var(--gold)}.section-sub{margin:4px 0 0;color:#d3ced8;font-size:16px}.small-link{border:1px solid var(--gold);padding:8px 13px;border-radius:7px;color:var(--gold);font-weight:700;white-space:nowrap}
+.game-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.game-card{border:1px solid #b57a08;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#17131c,#08070a);box-shadow:0 0 15px #ffb00016;transition:.25s}.game-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px #a100ff45,0 0 12px #ffb00040}
+.game-art{height:155px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1b83c8,#07111d 68%)}.game-art:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d,transparent 75%),repeating-linear-gradient(135deg,transparent 0 25px,#ffffff0a 26px 28px)}.game-art .art-icon{font-size:67px;filter:drop-shadow(0 5px 8px #000);z-index:1}.game-art .price{position:absolute;right:8px;top:8px;background:#08b83c;color:#fff;padding:3px 10px;border-radius:20px;font-weight:800;z-index:2}.game-card:nth-child(2) .game-art{background:radial-gradient(circle at 50% 20%,#7e43ba,#111026 70%)}.game-card:nth-child(3) .game-art{background:radial-gradient(circle at 50% 20%,#12a7e0,#092044 70%)}.game-card:nth-child(4) .game-art{background:radial-gradient(circle at 50% 20%,#9b5c35,#20120e 70%)}
+.game-body{padding:10px 12px 12px}.game-body h3{margin:0;font-family:'Barlow Condensed';font-size:23px}.game-body p{margin:2px 0 10px;color:#d0cbd5;font-size:14px;min-height:36px}.game-action{display:block;text-align:center;background:linear-gradient(90deg,#ffe05a,#ff9b00);color:#120c02;padding:8px;border-radius:7px;font-weight:800}
+.updates{background:radial-gradient(ellipse at 50% 0,#32004755,transparent 60%),#0a080e;border-top:1px solid #4b1b5c;border-bottom:1px solid #4b1b5c}.update-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.update-box{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid #a97512;border-radius:12px;background:linear-gradient(120deg,#17121c,#09080c);min-height:105px}.update-date{font-family:'Barlow Condensed';font-weight:900;font-size:30px;line-height:.85;color:var(--gold);border-right:1px solid #6b501b;padding-right:13px;text-align:center;min-width:55px}.update-date small{font-size:13px;display:block;margin-top:6px}.update-box h3{margin:0;color:#ffe06a;font-family:'Barlow Condensed';font-size:21px}.update-box p{margin:4px 0 0;color:#ddd;font-size:14px}
+.about{display:grid;grid-template-columns:1fr 2fr 1fr;gap:18px;align-items:center;text-align:center;padding:30px 0}.about-crown{font-size:78px;color:var(--gold);filter:drop-shadow(0 0 12px #ffb000)}.about h2{font-family:'Barlow Condensed';font-size:34px;margin:0 0 8px}.about h2 span{color:var(--gold)}.about p{font-size:17px;color:#ddd;margin:0 0 14px}.slogan{font-family:'Barlow Condensed';font-weight:900;font-style:italic;font-size:clamp(27px,4vw,42px);line-height:.9;color:var(--gold);text-shadow:2px 3px #000}
+.footer{border-top:2px solid var(--gold);box-shadow:0 -4px 20px #ffb00025;padding:17px clamp(16px,4vw,55px);display:flex;align-items:center;justify-content:space-between;gap:15px;color:#ddd}.footer strong{color:var(--gold);font-family:'Barlow Condensed';font-size:20px}.socials{display:flex;gap:18px;color:var(--gold);font-weight:800;font-size:21px}.empty{color:#aaa;border:1px dashed #5c471c;padding:20px;border-radius:10px;grid-column:1/-1;text-align:center}
+@media(max-width:850px){.nav{display:none;position:absolute;top:72px;left:0;right:0;background:#09070b;border-bottom:1px solid var(--gold);padding:14px;flex-direction:column;align-items:stretch}.nav.open{display:flex}.nav a{text-align:center}.menu-btn{display:block}.admin-link{display:none}.hero-art{right:2%;width:43%;opacity:.58}.hero-tag{display:none}.game-grid{grid-template-columns:repeat(2,1fr)}.update-grid{grid-template-columns:1fr}.about{grid-template-columns:1fr}.about-crown,.slogan{display:none}}
+@media(max-width:520px){.site-header{height:65px}.brand-name{font-size:21px}.crown{font-size:31px}.hero{min-height:430px}.hero-inner{padding:45px 0}.hero-art{width:54%;right:-4%;opacity:.28}.hero p{max-width:310px}.section-head{align-items:start;flex-direction:column}.game-grid{gap:10px}.game-art{height:115px}.game-art .art-icon{font-size:48px}.game-body{padding:8px}.game-body h3{font-size:19px}.game-body p{font-size:13px}.footer{flex-direction:column;text-align:center}.actions .btn{font-size:15px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
-
-<header class="topbar" id="topbar">
- <a class="brand" href="#">MR_KING_<span>009</span></a>
- <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
- <nav>
-  <a href="#home">HOME</a>
-  <a href="#games">GAMES</a>
-  <a href="#updates">UPDATES</a>
-  <a href="#about">ABOUT</a>
- </nav>
- <a class="insta" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">◎ INSTAGRAM</a>
+<header class="site-header">
+<a class="brand" href="#home"><span class="crown">♛</span><span class="brand-name" id="brandName">MR_KING_009<small id="companyName">NATHANI EMPIRE</small></span></a>
+<nav class="nav" id="nav"><a class="active" href="#home">⌂ HOME</a><a href="#games">🎮 GAMES</a><a href="#updates">♟ UPDATES</a><a href="#about">ⓘ ABOUT</a><a id="contactLink" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">➤ CONTACT</a></nav>
+<a class="admin-link" href="/admin">♙ ADMIN LOGIN</a><button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
 </header>
-
-<main>
-<section class="hero" id="home">
- <div class="hero-mark">009</div>
- <div class="container">
-  <div class="hero-content">
-   <div class="eyebrow">NATHANI EMPIRE PRESENTS</div>
-   <h1>ENTER YOUR<br><span>EMPIRE</span></h1>
-   <h2>MR_KING_009</h2>
-   <p>Your city. Your empire. Your rules. Discover a new world of gaming, creativity and freedom.</p>
-   <div class="actions">
-    <a class="btn btn-gold" href="#games">EXPLORE GAMES ↗</a>
-    <a class="btn btn-outline" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">FOLLOW ON INSTAGRAM</a>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="section" id="games">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">THE NEXT GENERATION</div>
-   <h2>FEATURED GAME</h2>
-   <p>Enter a world where your choices shape your empire.</p>
-  </div>
-  <div class="feature">
-   <div class="feature-art"><div><strong>EMPIRE INDIA</strong><small>MAHARAJ CITY</small></div></div>
-   <div class="feature-info">
-    <div class="tag">NATHANI EMPIRE ORIGINAL</div>
-    <h3>EMPIRE INDIA</h3>
-    <p>An open-world life simulator. Explore Maharaj City, build your journey and create your own empire.</p>
-    <div class="meta">ANDROID • OPEN WORLD • IN DEVELOPMENT</div>
-    <span class="btn btn-outline">COMING SOON</span>
-   </div>
-  </div>
-  <div class="cards" id="gameGrid" style="margin-top:25px">
-   <div class="empty">Loading games...</div>
-  </div>
- </div>
-</section>
-
-<section class="section" id="updates" style="background:#0c0a12">
- <div class="container">
-  <div class="section-head">
-   <div class="kicker">LATEST NEWS</div>
-   <h2>EMPIRE UPDATES</h2>
-   <p>Latest announcements from NATHANI EMPIRE.</p>
-  </div>
-  <div class="cards" id="updateGrid">
-   <div class="empty">Loading updates...</div>
-  </div>
- </div>
-</section>
-
-<section class="section about" id="about">
- <div class="container">
-  <div class="kicker">THE COMPANY</div>
-  <h2 id="aboutCompany">NATHANI EMPIRE</h2>
-  <p>A gaming platform built with ambition. We create experiences where every player can explore, build and rule their own world.</p>
-  <div class="actions" style="justify-content:center">
-   <a class="insta" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">◎ FOLLOW @MR_NATHANI_009</a>
-  </div>
- </div>
-</section>
+<main id="home">
+<section class="hero"><div class="hero-inner"><div class="eyebrow">WELCOME TO</div><h1 id="heroSiteName">MR_KING_<span>009</span></h1><h2><em>NATHANI</em> EMPIRE</h2><p><b>Play. Enjoy. Rule the Game World.</b><br>Your ultimate gaming destination with premium games, latest updates and more!</p><div class="actions"><a class="btn" href="#games">🎮 EXPLORE GAMES　➜</a><a class="btn outline" href="#updates">♟ LATEST UPDATES</a></div><div class="live"><i></i>Live Now　|　Gaming Portal Online</div></div>
+<div class="hero-art" aria-hidden="true"><div class="warrior"><div class="head"></div><div class="visor"></div><div class="body"></div><div class="tie"></div><div class="strap"></div><div class="arm left"></div><div class="arm right"></div></div></div><div class="hero-tag">GAME<br><span>ON!</span></div></section>
+<section class="section" id="games"><div class="section-head"><div><h2>OUR <span>GAMES //</span></h2><p class="section-sub">Choose your favorite game and start your adventure!</p></div><a class="small-link" href="#games">VIEW ALL GAMES　➜</a></div><div class="game-grid" id="gameGrid"><article class="game-card"><div class="game-art"><span class="price">FREE</span><span class="art-icon">🏙️</span></div><div class="game-body"><h3>EMPIRE INDIA</h3><p>Explore Maharaj City. Your city, your empire, your rules.</p><a class="game-action" href="#updates">COMING SOON</a></div></article><article class="game-card"><div class="game-art"><span class="price">SOON</span><span class="art-icon">🌆</span></div><div class="game-body"><h3>LIFEVERSE</h3><p>Open-world life experience.</p><a class="game-action" href="#updates">COMING SOON</a></div></article></div></section>
+<section class="updates" id="updates"><div class="section"><div class="section-head"><div><h2>LATEST <span>UPDATES //</span></h2><p class="section-sub">Stay updated with the latest news and features!</p></div><a class="small-link" href="#updates">VIEW ALL UPDATES　➜</a></div><div class="update-grid" id="updateGrid"><article class="update-box"><div class="update-date">01<small>JAN<br>2027</small></div><div><h3>Welcome to MR_KING_009</h3><p>Our gaming portal is live. Stay tuned for new games!</p></div></article></div></div></section>
+<section class="section about" id="about"><div class="about-crown">♛</div><div><h2>// ABOUT <span id="aboutSiteName">MR_KING_009</span> //</h2><p id="aboutText">MR_KING_009 is a premium gaming platform by NATHANI EMPIRE, where you can play, explore and enjoy games.</p><a class="btn outline" id="learnMoreLink" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">LEARN MORE　➜</a></div><div class="slogan">PLAY BIG<br>DREAM BIG</div></section>
 </main>
-
-<footer>
- <a class="brand" href="#">MR_KING_<span>009</span></a>
- <p>A GAMING PLATFORM BY NATHANI EMPIRE</p>
- <a class="insta" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener">◎ INSTAGRAM @MR_NATHANI_009</a>
- <p>© <span id="year"></span> NATHANI EMPIRE. ALL RIGHTS RESERVED.</p>
-</footer>
-
+<footer class="footer"><strong id="footerBrand">MR_KING_009 | NATHANI EMPIRE</strong><span>© <span id="year">2027</span> <span id="copyrightName">MR_KING_009</span>. All Rights Reserved.</span><div class="socials"><a id="instagramLink" href="https://www.instagram.com/MR_NATHANI_009/" target="_blank" rel="noopener" aria-label="Instagram">◎</a><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube">▶</a><a href="#home" aria-label="Back to top">♛</a></div></footer>
 <script>
-const $ = id => document.getElementById(id);
-$("year").textContent = new Date().getFullYear();
-
-$("menuBtn").addEventListener("click", () => $("topbar").classList.toggle("open"));
-document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => $("topbar").classList.remove("open")));
-
-function makeCard(title, description, buttonText, url, artText) {
- const card = document.createElement("article");
- card.className = "card";
- const art = document.createElement("div");
- art.className = "card-art";
- art.textContent = artText || "NATHANI EMPIRE";
- const body = document.createElement("div");
- body.className = "card-body";
- const h = document.createElement("h3");
- h.textContent = title || "Untitled";
- const p = document.createElement("p");
- p.textContent = description || "";
- body.append(h,p);
- if (url && /^https:\/\//i.test(url)) {
-  const a = document.createElement("a");
-  a.className = "btn btn-gold";
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.textContent = buttonText || "VIEW";
-  body.append(a);
- }
- card.append(art,body);
- return card;
-}
-
-async function loadContent() {
- try {
-  const [gamesRes, updatesRes, settingsRes] = await Promise.all([
-   fetch("/api/games"),
-   fetch("/api/updates"),
-   fetch("/api/settings")
-  ]);
-
-  if (settingsRes.ok) {
-   const settings = await settingsRes.json();
-   const company = settings.companyName || settings.company_name;
-   if (company) $("aboutCompany").textContent = company;
-   const site = settings.siteName || settings.site_name;
-   if (site) document.title = site + " | NATHANI EMPIRE";
-  }
-
-  if (gamesRes.ok) {
-   const games = await gamesRes.json();
-   const grid = $("gameGrid");
-   grid.replaceChildren();
-   if (Array.isArray(games) && games.length) {
-    games.forEach(g => {
-     const status = String(g.status || "").toLowerCase();
-     const url = status === "available" || status === "live" ? g.download_url : "";
-     grid.append(makeCard(g.name, g.description, url ? "DOWNLOAD GAME" : (g.status || "COMING SOON"), url, g.name));
-    });
-   } else {
-    grid.innerHTML = '<div class="empty">More games are coming soon. Stay tuned!</div>';
-   }
-  }
-
-  if (updatesRes.ok) {
-   const updates = await updatesRes.json();
-   const grid = $("updateGrid");
-   grid.replaceChildren();
-   if (Array.isArray(updates) && updates.length) {
-    updates.forEach(u => grid.append(makeCard("EMPIRE NEWS", u.text || u.title || u.description, "LATEST UPDATE", "", "NEWS")));
-   } else {
-    grid.innerHTML = '<div class="empty">No updates published yet. Check back soon!</div>';
-   }
-  }
- } catch (error) {
-  $("gameGrid").textContent = "Games are temporarily unavailable.";
-  $("updateGrid").textContent = "Updates are temporarily unavailable.";
- }
-}
-loadContent();
+const API={settings:'/api/settings',games:'/api/games',updates:'/api/updates'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iconFor=name=>{const n=String(name||'').toLowerCase();if(n.includes('kite'))return '🪁';if(n.includes('salon')||n.includes('cutz'))return '💈';if(n.includes('life'))return '🌆';if(n.includes('empire')||n.includes('india'))return '🏙️';return '🎮'};
+async function getJSON(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function renderGames(data){const el=document.getElementById('gameGrid');const list=Array.isArray(data)?data:(data.games||[]);if(!list.length)return;el.innerHTML=list.map(g=>{const name=esc(g.name||'New Game');const desc=esc(g.description||'Discover this game from NATHANI EMPIRE.');const status=esc(g.status||'Coming Soon');const price=(g.price_type==='paid'&&g.price)?'₹'+esc(g.price):'FREE';const href=g.download_url?esc(g.download_url):'#updates';const art=g.image_url?`<img src="${esc(g.image_url)}" alt="${name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:'';return `<article class="game-card"><div class="game-art"><span class="price">${price}</span>${art}<span class="art-icon" style="${g.image_url?'display:none':''}">${iconFor(name)}</span></div><div class="game-body"><h3>${name}</h3><p>${desc}</p><a class="game-action" href="${href}" ${g.download_url?'target="_blank" rel="noopener"':''}>${g.download_url?'DOWNLOAD NOW':status.toUpperCase()}</a></div></article>`}).join('')}
+function renderUpdates(data){const el=document.getElementById('updateGrid');const list=Array.isArray(data)?data:(data.updates||[]);if(!list.length)return;el.innerHTML=list.map(u=>{const d=u.created_at?new Date(u.created_at):new Date();const day=String(d.getDate()).padStart(2,'0');const month=d.toLocaleString('en',{month:'short'}).toUpperCase();const year=d.getFullYear();return `<article class="update-box"><div class="update-date">${day}<small>${month}<br>${year}</small></div><div><h3>${esc(u.title||'Update')}</h3><p>${esc(u.content||u.text||u.description||'Latest news from NATHANI EMPIRE.')}</p></div></article>`}).join('')}
+function setInstagram(url){if(!url)return;['contactLink','learnMoreLink','instagramLink'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=url})}
+async function load(){try{const s=await getJSON(API.settings);const v=s.settings||s;const site=v.siteName||'MR_KING_009';const company=v.companyName||'NATHANI EMPIRE';document.title=site+' | '+company;document.getElementById('brandName').childNodes[0].textContent=site;document.getElementById('companyName').textContent=company;const heroName=site.match(/009$/i)?site.replace(/009$/i,''):site;document.getElementById('heroSiteName').innerHTML=esc(heroName)+'<span>'+(site.match(/009$/i)?'009':'')+'</span>';document.getElementById('aboutSiteName').textContent=site;document.getElementById('footerBrand').textContent=site+' | '+company;document.getElementById('copyrightName').textContent=site;document.getElementById('aboutText').textContent=site+' is a premium gaming platform by '+company+', where you can play, explore and enjoy games.';setInstagram(v.instagram)}catch(e){console.info('Settings endpoint not available; using defaults.')}try{renderGames(await getJSON(API.games))}catch(e){console.info('Games endpoint not available; showing sample cards.')}try{renderUpdates(await getJSON(API.updates))}catch(e){console.info('Updates endpoint not available; showing sample update.')}}
+const menuBtn=document.getElementById('menuBtn'),nav=document.getElementById('nav');menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'✕':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰'}));document.getElementById('year').textContent=new Date().getFullYear();load();
 </script>
 </body>
 </html>
