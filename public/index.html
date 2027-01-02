@@ -1,0 +1,232 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080711">
+  <meta name="description" content="MR_KING_009 — A premium gaming platform by NATHANI EMPIRE.">
+  <title>MR_KING_009 | NATHANI EMPIRE</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<!-- CINEMATIC INTRO -->
+<div id="intro" class="intro">
+  <div class="intro-particles"></div>
+  <div class="intro-content">
+    <div class="intro-crown">♛</div>
+    <p class="intro-present">NATHANI EMPIRE PRESENTS</p>
+    <h1 id="introBrand">MR_KING_009</h1>
+    <div class="intro-line"></div>
+    <p class="intro-tagline">YOUR CITY. YOUR EMPIRE. YOUR RULES.</p>
+    <button id="enterSite" class="btn intro-enter">ENTER YOUR EMPIRE ↗</button>
+  </div>
+  <button id="skipIntro" class="skip-intro">SKIP INTRO ✕</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <a class="brand" href="#">
+    ♛
+    <span>
+      <b id="brand">MR_KING_009</b>
+      <small id="co">NATHANI EMPIRE</small>
+    </span>
+  </a>
+
+  <button id="menu" aria-label="Open menu">☰</button>
+
+  <nav id="nav">
+    <a href="#games">GAMES</a>
+    <a href="#updates">UPDATES</a>
+    <a href="#about">ABOUT</a>
+    <button id="openLogin" class="nav-account">GAMER LOGIN</button>
+    <button id="openProfile" class="nav-account" hidden>MY ACCOUNT</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="copy">
+    <p class="eyebrow">✦ A NEW WORLD IS LOADING</p>
+    <p class="present">NATHANI EMPIRE PRESENTS</p>
+
+    <h1>ENTER YOUR<br><em>EMPIRE.</em></h1>
+
+    <h3>YOUR CITY. YOUR EMPIRE. YOUR RULES.</h3>
+
+    <p class="desc">
+      Step into worlds built for bold players.
+      Discover the games, follow the journey,
+      and make your mark.
+    </p>
+
+    <a class="btn" href="#games">EXPLORE GAMES ↗</a>
+    <a class="btn ghost" href="#about">DISCOVER US</a>
+
+    <div class="stats">
+      <span><b>01</b> WORLD IN DEVELOPMENT</span>
+      <span><b>∞</b> YOUR STORY</span>
+      <span><b>24/7</b> EMPIRE MINDSET</span>
+    </div>
+  </div>
+
+  <div class="art">
+    <div class="ring">
+      <div>
+        ♛
+        <strong>MK</strong>
+        <small>THE FUTURE IS YOURS</small>
+      </div>
+    </div>
+    <label>MAHARAJ CITY / INDIA</label>
+    <aside>STATUS <b>ONLINE ●</b></aside>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="games" class="section">
+  <p class="eyebrow">01 / THE COLLECTION</p>
+  <h2>FEATURED <em>GAMES</em></h2>
+  <div id="gamesGrid" class="cards"></div>
+</section>
+
+<!-- GAMER ACCOUNT -->
+<section id="account" class="section account-section">
+  <p class="eyebrow">02 / PLAYER ZONE</p>
+  <h2>YOUR <em>ACCOUNT</em></h2>
+
+  <div id="accountGuest" class="account-box">
+    <h3>JOIN THE EMPIRE</h3>
+    <p>Create your Gamer Account to purchase games,
+       track payments and access downloads.</p>
+    <button id="accountLogin" class="btn">LOGIN / REGISTER ↗</button>
+  </div>
+
+  <div id="accountPanel" class="account-box" hidden>
+    <h3>WELCOME, <span id="gamerName">GAMER</span></h3>
+    <p id="gamerEmail"></p>
+    <p id="gamerPhone"></p>
+    <button id="logoutBtn" class="btn ghost">LOGOUT</button>
+
+    <h3>MY PURCHASE HISTORY</h3>
+    <div id="purchaseHistory">
+      <p>No purchases yet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENT INFORMATION -->
+<section id="payment" class="section">
+  <p class="eyebrow">03 / SECURE PURCHASE</p>
+  <h2>PAYMENT <em>STATUS</em></h2>
+
+  <div id="paymentInfo" class="account-box">
+    <p>Purchase a paid game to see your payment details and verification status here.</p>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <p class="eyebrow">NOT JUST GAMES. A LEGACY.</p>
+  <h2>BUILT FROM A<br><em>BIGGER VISION.</em></h2>
+  <p>
+    We create experiences where imagination meets ambition.
+    Welcome to the empire.
+  </p>
+</section>
+
+<!-- UPDATES -->
+<section id="updates" class="section">
+  <p class="eyebrow">04 / TRANSMISSIONS</p>
+  <h2>LATEST <em>UPDATES</em></h2>
+  <div id="updatesList"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about">
+  <div class="monogram">N<span>/</span>E</div>
+  <div>
+    <p class="eyebrow">05 / THE CREATOR</p>
+    <h2>WELCOME TO<br><em>NATHANI EMPIRE.</em></h2>
+    <p>
+      A gaming platform driven by creativity,
+      independence and the ambition to build
+      memorable digital worlds.
+    </p>
+    <a id="insta" class="btn ghost"
+       href="https://www.instagram.com/MR_NATHANI_009/"
+       target="_blank" rel="noopener">
+       FOLLOW ON INSTAGRAM ↗
+    </a>
+  </div>
+</section>
+
+</main>
+
+<!-- GAMER LOGIN / REGISTRATION MODAL -->
+<div id="authModal" class="modal" hidden>
+  <div class="modal-box">
+    <button id="closeAuth" class="modal-close" aria-label="Close">✕</button>
+
+    <p class="eyebrow">NATHANI EMPIRE PLAYER ACCESS</p>
+    <h2 id="authHeading">GAMER <em>LOGIN</em></h2>
+
+    <div class="auth-tabs">
+      <button id="loginTab" class="active">LOGIN</button>
+      <button id="registerTab">REGISTER</button>
+    </div>
+
+    <form id="loginForm">
+      <label>Email or Mobile Number</label>
+      <input id="loginIdentity" type="text"
+             placeholder="Enter email or mobile number" required>
+
+      <label>Password</label>
+      <input id="loginPassword" type="password"
+             placeholder="Enter password" required>
+
+      <button class="btn" type="submit">LOGIN TO EMPIRE ↗</button>
+      <p id="loginMessage" class="form-message"></p>
+    </form>
+
+    <form id="registerForm" hidden>
+      <label>Gamer Name</label>
+      <input id="registerName" type="text"
+             placeholder="Your name" required>
+
+      <label>Email Address</label>
+      <input id="registerEmail" type="email"
+             placeholder="Enter email (optional)">
+
+      <label>Mobile Number</label>
+      <input id="registerPhone" type="tel"
+             placeholder="Enter mobile (optional)">
+
+      <label>Create Password</label>
+      <input id="registerPassword" type="password"
+             minlength="8" placeholder="Minimum 8 characters" required>
+
+      <button class="btn" type="submit">CREATE GAMER ACCOUNT ↗</button>
+      <p id="registerMessage" class="form-message"></p>
+    </form>
+
+    <p class="auth-note">Register with an email or mobile number.
+      Password login. No OTP required.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <b>♛ <span id="footerBrand">MR_KING_009</span></b>
+  <span>© 2027 NATHANI EMPIRE. ALL RIGHTS RESERVED.</span>
+  <a href="/admin">ADMIN ↗</a>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
