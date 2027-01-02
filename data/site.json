@@ -1,0 +1,31 @@
+
+{
+  "settings": {
+    "siteName": "MR_KING_009",
+    "companyName": "NATHANI EMPIRE",
+    "instagram": "https://www.instagram.com/MR_NATHANI_009/",
+    "paymentQr": "",
+    "paymentNote": "Scan the official payment QR and submit your UTR number."
+  },
+  "games": [
+    {
+      "id": 1,
+      "title": "EMPIRE INDIA",
+      "status": "COMING SOON",
+      "type": "FREE",
+      "price": 0,
+      "genre": "Open-world life simulator",
+      "description": "Your city. Your empire. Your rules. Explore Maharaj City.",
+      "downloadFile": "",
+      "downloadName": ""
+    }
+  ],
+  "updates": [
+    {
+      "id": 1,
+      "date": "2027",
+      "title": "Welcome to the next chapter",
+      "body": "The official MR_KING_009 portal is taking shape."
+    }
+  ]
+}
