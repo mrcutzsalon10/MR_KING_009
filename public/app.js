@@ -1,29 +1,12 @@
 
-"use strict";
-
-const $ = selector => document.querySelector(selector);
-
-let currentUser = null;
-let siteData = null;
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-async function api(url, options = {}) {
+const API = async (url, options = {}) => {
   const response = await fetch(url, {
     credentials: "same-origin",
     ...options,
     headers: {
-      ...(options.body instanceof FormData ? {} : {
-        "Content-Type": "application/json"
-      }),
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
       ...(options.headers || {})
     }
   });
@@ -31,470 +14,393 @@ async function api(url, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || "Something went wrong.");
+    throw new Error(data.message || data.error || "Something went wrong");
   }
 
   return data;
-}
+};
 
-function message(selector, text, success = false) {
+const $ = (selector) => document.querySelector(selector);
+
+const escapeHTML = (value = "") =>
+  String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+
+const showMessage = (selector, message) => {
   const element = $(selector);
-  if (!element) return;
+  if (element) element.textContent = message;
+};
 
-  element.textContent = text;
-  element.style.color = success ? "#8de6a2" : "#e9bd67";
-}
-
-/* INTRO ANIMATION */
-
-function closeIntro() {
-  const intro = $("#intro");
-  if (!intro) return;
-
-  intro.classList.add("intro-exit");
-
-  setTimeout(() => {
-    intro.hidden = true;
-  }, 850);
-
-  try {
-    sessionStorage.setItem("mrking_intro_seen", "yes");
-  } catch {}
-}
+let siteData = {};
+let currentUser = null;
 
 function setupIntro() {
   const intro = $("#intro");
   if (!intro) return;
 
-  let seen = false;
+  const close = () => {
+    intro.classList.add("introExit");
+    setTimeout(() => {
+      intro.hidden = true;
+    }, 700);
+  };
 
-  try {
-    seen = sessionStorage.getItem("mrking_intro_seen") === "yes";
-  } catch {}
+  $("#enterSite")?.addEventListener("click", close);
+  $("#skipIntro")?.addEventListener("click", close);
 
-  if (seen) {
-    intro.hidden = true;
-    return;
-  }
-
-  $("#skipIntro")?.addEventListener("click", closeIntro);
-  $("#enterSite")?.addEventListener("click", closeIntro);
+  // Automatically close the intro after 7 seconds.
+  setTimeout(close, 7000);
 }
 
-/* MOBILE MENU */
+function setupMenu() {
+  const menu = $("#menu");
+  const nav = $("#nav");
 
-$("#menu")?.addEventListener("click", () => {
-  $("#nav")?.classList.toggle("open");
-});
-
-document.querySelectorAll("#nav a").forEach(link => {
-  link.addEventListener("click", () => {
-    $("#nav")?.classList.remove("open");
+  menu?.addEventListener("click", () => {
+    nav?.classList.toggle("active");
   });
-});
 
-/* LOGIN MODAL */
-
-function openAuth(mode = "login") {
-  const modal = $("#authModal");
-  if (!modal) return;
-
-  modal.hidden = false;
-  setAuthMode(mode);
-}
-
-function closeAuth() {
-  if ($("#authModal")) $("#authModal").hidden = true;
-}
-
-function setAuthMode(mode) {
-  const login = mode === "login";
-
-  $("#loginForm").hidden = !login;
-  $("#registerForm").hidden = login;
-
-  $("#loginTab").classList.toggle("active", login);
-  $("#registerTab").classList.toggle("active", !login);
-
-  $("#authHeading").innerHTML = login
-    ? "GAMER <em>LOGIN</em>"
-    : "GAMER <em>REGISTER</em>";
-}
-
-$("#openLogin")?.addEventListener("click", () => openAuth("login"));
-$("#accountLogin")?.addEventListener("click", () => openAuth("login"));
-$("#closeAuth")?.addEventListener("click", closeAuth);
-
-$("#loginTab")?.addEventListener("click", () => setAuthMode("login"));
-$("#registerTab")?.addEventListener("click", () => setAuthMode("register"));
-
-$("#authModal")?.addEventListener("click", event => {
-  if (event.target.id === "authModal") closeAuth();
-});
-
-$("#openProfile")?.addEventListener("click", () => {
-  $("#account")?.scrollIntoView({ behavior: "smooth" });
-});
-
-/* LOGIN */
-
-$("#loginForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  message("#loginMessage", "Logging in...");
-
-  try {
-    const result = await api("/api/login", {
-      method: "POST",
-      body: JSON.stringify({
-        identity: $("#loginIdentity").value.trim(),
-        password: $("#loginPassword").value
-      })
+  nav?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("active");
     });
+  });
+}
 
-    currentUser = result.user;
-    closeAuth();
-    updateAccount();
-    await loadOrders();
+function setupAuth() {
+  const modal = $("#authModal");
 
-    $("#loginForm").reset();
-    message("#loginMessage", "");
+  $("#openLogin")?.addEventListener("click", () => {
+    modal.hidden = false;
+  });
 
-    alert("Welcome to NATHANI EMPIRE!");
+  $("#closeAuth")?.addEventListener("click", () => {
+    modal.hidden = true;
+  });
 
-  } catch (error) {
-    message("#loginMessage", error.message);
-  }
-});
+  $("#loginTab")?.addEventListener("click", () => {
+    $("#loginForm").hidden = false;
+    $("#registerForm").hidden = true;
+  });
 
-/* REGISTRATION */
+  $("#registerTab")?.addEventListener("click", () => {
+    $("#loginForm").hidden = true;
+    $("#registerForm").hidden = false;
+  });
 
-$("#registerForm")?.addEventListener("submit", async event => {
-  event.preventDefault();
+  $("#loginForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  message("#registerMessage", "Creating your account...");
+    try {
+      const identity = $("#loginIdentity").value.trim();
+      const password = $("#loginPassword").value;
 
-  try {
-    const result = await api("/api/register", {
-      method: "POST",
-      body: JSON.stringify({
+      const result = await API("/api/login", {
+        method: "POST",
+        body: JSON.stringify({ identity, password })
+      });
+
+      currentUser = result.user;
+      modal.hidden = true;
+      updateAccount();
+      loadOrders();
+
+      showMessage("#loginMessage", "Login successful!");
+    } catch (error) {
+      showMessage("#loginMessage", error.message);
+    }
+  });
+
+  $("#registerForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    try {
+      const user = {
         name: $("#registerName").value.trim(),
         email: $("#registerEmail").value.trim(),
         phone: $("#registerPhone").value.trim(),
         password: $("#registerPassword").value
-      })
-    });
+      };
 
-    currentUser = result.user;
-    closeAuth();
-    updateAccount();
-    await loadOrders();
-
-    $("#registerForm").reset();
-
-    alert("Your Gamer Account has been created!");
-
-  } catch (error) {
-    message("#registerMessage", error.message);
-  }
-});
-
-/* ACCOUNT */
-
-function updateAccount() {
-  const loggedIn = Boolean(currentUser);
-
-  $("#accountGuest").hidden = loggedIn;
-  $("#accountPanel").hidden = !loggedIn;
-
-  $("#openLogin").hidden = loggedIn;
-  $("#openProfile").hidden = !loggedIn;
-
-  if (loggedIn) {
-    $("#gamerName").textContent = currentUser.name;
-    $("#gamerEmail").textContent = currentUser.email || "Email not added";
-    $("#gamerPhone").textContent = currentUser.phone || "Mobile not added";
-  }
-}
-
-$("#logoutBtn")?.addEventListener("click", async () => {
-  try {
-    await api("/api/logout", { method: "POST" });
-    currentUser = null;
-    updateAccount();
-    $("#purchaseHistory").innerHTML = "<p>No purchases yet.</p>";
-    $("#paymentInfo").innerHTML =
-      "<p>Login to view your payment information.</p>";
-    renderGames();
-    alert("You have logged out.");
-  } catch (error) {
-    alert(error.message);
-  }
-});
-
-/* LOAD WEBSITE DATA */
-
-async function loadSite() {
-  try {
-    siteData = await api("/api/site");
-
-    const settings = siteData.settings || {};
-
-    const name = settings.siteName || "MR_KING_009";
-    const company = settings.companyName || "NATHANI EMPIRE";
-
-    $("#brand").textContent = name;
-    $("#footerBrand").textContent = name;
-    $("#co").textContent = company;
-    $("#introBrand").textContent = name;
-
-    document.title = name + " | " + company;
-
-    $("#insta").href = settings.instagram ||
-      "https://www.instagram.com/MR_NATHANI_009/";
-
-    renderGames();
-    renderUpdates();
-
-  } catch (error) {
-    console.error("Website loading error:", error);
-    $("#gamesGrid").innerHTML =
-      "<p>Games could not be loaded. Please try again later.</p>";
-  }
-}
-
-/* GAMES */
-
-function renderGames() {
-  if (!siteData) return;
-
-  const games = siteData.games || [];
-
-  $("#gamesGrid").innerHTML = games.map(game => {
-    const available = game.status === "AVAILABLE";
-    const paid = game.type === "PAID";
-
-    let action = "";
-
-    if (!available) {
-      action = `<button class="btn ghost" disabled>
-        ${esc(game.status)}
-      </button>`;
-    } else if (paid && !currentUser) {
-      action = `<button class="btn" data-login="true">
-        LOGIN TO PURCHASE
-      </button>`;
-    } else if (paid) {
-      action = `<button class="btn" data-buy="${Number(game.id)}">
-        BUY GAME ₹${Number(game.price)}
-      </button>`;
-    } else {
-      action = `<a class="btn" href="/api/download/${Number(game.id)}">
-        DOWNLOAD GAME ↗
-      </a>`;
-    }
-
-    return `
-      <article class="card">
-        <div class="visual">♛</div>
-        <div class="info">
-          <span class="status">${esc(game.status)}</span>
-          <h3>${esc(game.title)}</h3>
-          <p>${esc(game.genre)} — ${esc(game.description)}</p>
-          <p><strong>${paid ? "₹" + Number(game.price) : "FREE"}</strong></p>
-          ${action}
-        </div>
-      </article>
-    `;
-  }).join("") || "<p>No games available yet.</p>";
-}
-
-$("#gamesGrid")?.addEventListener("click", event => {
-  const loginButton = event.target.closest("[data-login]");
-  const buyButton = event.target.closest("[data-buy]");
-
-  if (loginButton) {
-    openAuth("login");
-  }
-
-  if (buyButton) {
-    openPayment(Number(buyButton.dataset.buy));
-  }
-});
-
-/* PAID GAME PAYMENT */
-
-function openPayment(gameId) {
-  if (!currentUser) {
-    openAuth("login");
-    return;
-  }
-
-  const game = (siteData?.games || []).find(g => g.id === gameId);
-
-  if (!game || game.type !== "PAID" || game.status !== "AVAILABLE") {
-    alert("This game is not available for purchase.");
-    return;
-  }
-
-  const qr = siteData.settings.paymentQr || "";
-  const note = siteData.settings.paymentNote || "";
-
-  if (!qr) {
-    alert("Payment QR is not configured yet. Please check again later.");
-    return;
-  }
-
-  $("#paymentInfo").innerHTML = `
-    <div class="payment-item">
-      <h3>${esc(game.title)}</h3>
-      <p>Game Price: <strong>₹${Number(game.price)}</strong></p>
-      <p>${esc(note)}</p>
-
-      <img src="${esc(qr)}"
-        alt="Official payment QR"
-        style="display:block;max-width:230px;width:100%;margin:20px auto;background:white;padding:10px">
-
-      <p>After payment, enter your UTR / reference number below.</p>
-
-      <form id="paymentForm">
-        <input id="paymentUtr"
-          type="text"
-          minlength="6"
-          maxlength="40"
-          placeholder="Enter UTR / Reference Number"
-          required>
-
-        <button class="btn" type="submit">
-          SUBMIT PAYMENT DETAILS
-        </button>
-
-        <p id="paymentMessage" class="form-message"></p>
-      </form>
-    </div>
-  `;
-
-  $("#payment").scrollIntoView({ behavior: "smooth" });
-
-  $("#paymentForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const utr = $("#paymentUtr").value.trim();
-
-    message("#paymentMessage", "Submitting payment details...");
-
-    try {
-      await api("/api/orders", {
+      const result = await API("/api/register", {
         method: "POST",
-        body: JSON.stringify({
-          gameId,
-          utr
-        })
+        body: JSON.stringify(user)
       });
 
-      $("#paymentInfo").innerHTML = `
-        <div class="payment-item">
-          <h3>PAYMENT SUBMITTED</h3>
-          <p>Your payment reference has been submitted successfully.</p>
-          <p>Status: <strong style="color:#e9bd67">PENDING VERIFICATION</strong></p>
-          <p>Admin will check your actual payment and update the order.</p>
-        </div>
-      `;
-
-      await loadOrders();
-
+      currentUser = result.user;
+      modal.hidden = true;
+      updateAccount();
+      loadOrders();
     } catch (error) {
-      message("#paymentMessage", error.message);
+      showMessage("#registerMessage", error.message);
     }
   });
 }
 
-/* PURCHASE HISTORY */
+function updateAccount() {
+  const guest = $("#accountGuest");
+  const panel = $("#accountPanel");
+
+  if (!currentUser) {
+    if (guest) guest.hidden = false;
+    if (panel) panel.hidden = true;
+    return;
+  }
+
+  if (guest) guest.hidden = true;
+  if (panel) panel.hidden = false;
+
+  $("#openProfile")?.removeAttribute("hidden");
+
+  if ($("#gamerName")) $("#gamerName").textContent = currentUser.name || "";
+  if ($("#gamerEmail")) $("#gamerEmail").textContent = currentUser.email || "";
+  if ($("#gamerPhone")) $("#gamerPhone").textContent = currentUser.phone || "";
+}
+
+async function checkLogin() {
+  try {
+    const result = await API("/api/me");
+    currentUser = result.user || null;
+  } catch {
+    currentUser = null;
+  }
+
+  updateAccount();
+
+  if (currentUser) loadOrders();
+}
+
+async function logout() {
+  try {
+    await API("/api/logout", { method: "POST" });
+    currentUser = null;
+    updateAccount();
+    loadGames();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function setupLogout() {
+  $("#logoutBtn")?.addEventListener("click", logout);
+}
+
+async function loadSite() {
+  try {
+    siteData = await API("/api/site");
+
+    const settings = siteData.settings || {};
+
+    document.title = `${settings.siteName || "MR_KING_009"} | NATHANI EMPIRE`;
+
+    if ($("#brand")) $("#brand").textContent = settings.siteName || "MR_KING_009";
+    if ($("#co")) $("#co").textContent = settings.companyName || "NATHANI EMPIRE";
+    if ($("#footerBrand")) $("#footerBrand").textContent = settings.siteName || "MR_KING_009";
+
+    if ($("#insta")) {
+      $("#insta").href =
+        settings.instagram || "https://www.instagram.com/MR_NATHANI_009/";
+    }
+
+    if ($("#paymentInfo")) {
+      $("#paymentInfo").textContent =
+        "Select a paid game to view payment instructions.";
+    }
+
+    renderUpdates(siteData.updates || []);
+    loadGames();
+  } catch (error) {
+    console.error("Site loading error:", error);
+  }
+}
+
+function renderGames(games = []) {
+  const grid = $("#gamesGrid");
+  if (!grid) return;
+
+  if (!games.length) {
+    grid.innerHTML = "<p>No games available right now.</p>";
+    return;
+  }
+
+  grid.innerHTML = games.map((game) => {
+    const available = game.status === "AVAILABLE";
+    const paid = game.type === "PAID";
+
+    return `
+      <article class="game-card">
+        <div class="game-card-content">
+          <h3>${escapeHTML(game.title)}</h3>
+          <p>${escapeHTML(game.description || "Enter your empire.")}</p>
+          <p>${paid ? "₹" + escapeHTML(game.price) : "FREE"}</p>
+          <p>${available ? "AVAILABLE" : "COMING SOON"}</p>
+          ${
+            available
+              ? `<button class="game-action"
+                  data-id="${escapeHTML(game.id)}"
+                  data-paid="${paid}">
+                  ${paid ? "BUY GAME" : "DOWNLOAD"}
+                </button>`
+              : ""
+          }
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".game-action").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.id;
+
+      if (button.dataset.paid === "true") {
+        showPayment(id);
+      } else {
+        downloadGame(id);
+      }
+    });
+  });
+}
+
+function loadGames() {
+  renderGames(siteData.games || []);
+}
+
+function downloadGame(id) {
+  if (!currentUser) {
+    alert("Please login first.");
+    $("#authModal").hidden = false;
+    return;
+  }
+
+  window.location.href = `/api/download/${encodeURIComponent(id)}`;
+}
+
+function showPayment(id) {
+  if (!currentUser) {
+    alert("Please login first.");
+    $("#authModal").hidden = false;
+    return;
+  }
+
+  const game = (siteData.games || []).find(
+    (item) => String(item.id) === String(id)
+  );
+
+  if (!game) return;
+
+  const paymentBox = $("#paymentInfo");
+  if (!paymentBox) return;
+
+  const qr = siteData.settings?.paymentQr || "";
+
+  paymentBox.innerHTML = `
+    <h3>Purchase ${escapeHTML(game.title)}</h3>
+    <p>Amount: ₹${escapeHTML(game.price)}</p>
+    ${
+      qr
+        ? `<img src="${escapeHTML(qr)}" alt="Payment QR"
+             style="max-width:220px;width:100%">`
+        : "<p>Payment QR is not available yet. Contact admin.</p>"
+    }
+    <p>Pay the amount and enter your UTR / transaction reference below.</p>
+    <form id="paymentForm">
+      <input id="paymentUTR" required
+        placeholder="Enter UTR / Transaction ID">
+      <button type="submit">SUBMIT PAYMENT</button>
+    </form>
+    <p id="paymentMessage"></p>
+  `;
+
+  $("#paymentForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const utr = $("#paymentUTR").value.trim();
+
+    try {
+      await API("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({ gameId: id, utr })
+      });
+
+      showMessage("#paymentMessage", "Payment details submitted. Await admin approval.");
+      loadOrders();
+    } catch (error) {
+      showMessage("#paymentMessage", error.message);
+    }
+  });
+
+  paymentBox.scrollIntoView({ behavior: "smooth" });
+}
 
 async function loadOrders() {
   if (!currentUser) return;
 
   try {
-    const result = await api("/api/my-orders");
+    const result = await API("/api/my-orders");
     const orders = result.orders || [];
+    const history = $("#purchaseHistory");
+
+    if (!history) return;
 
     if (!orders.length) {
-      $("#purchaseHistory").innerHTML = "<p>No purchases yet.</p>";
+      history.innerHTML = "<p>No purchase history yet.</p>";
       return;
     }
 
-    $("#purchaseHistory").innerHTML = orders.map(order => {
-      const statusColor =
-        order.status === "APPROVED" ? "#8de6a2" :
-        order.status === "REJECTED" ? "#ff7777" : "#e9bd67";
-
-      return `
-        <div class="purchase-item">
-          <h3>${esc(order.gameTitle)}</h3>
-          <p>Amount: ₹${Number(order.amount)}</p>
-          <p>UTR: ${esc(order.utr)}</p>
-          <p>Order ID: ${esc(order.id)}</p>
-          <p>Date: ${esc(new Date(order.createdAt).toLocaleString())}</p>
-          <p>Status:
-            <strong style="color:${statusColor}">
-              ${esc(order.status)}
-            </strong>
-          </p>
-          ${
-            order.status === "APPROVED"
-              ? `<a class="btn" href="/api/download/${Number(order.gameId)}">
-                   DOWNLOAD GAME ↗
-                 </a>`
-              : order.status === "REJECTED"
-                ? "<p>Payment was rejected. Contact Admin for assistance.</p>"
-                : "<p>Waiting for Admin payment verification.</p>"
-          }
-        </div>
-      `;
-    }).join("");
-
-  } catch (error) {
-    $("#purchaseHistory").innerHTML =
-      `<p>${esc(error.message)}</p>`;
-  }
-}
-
-/* UPDATES */
-
-function renderUpdates() {
-  const updates = siteData?.updates || [];
-
-  $("#updatesList").innerHTML = updates.map(update => `
-    <article class="update">
-      <time>${esc(update.date)}</time>
-      <div>
-        <h3>${esc(update.title)}</h3>
-        <p>${esc(update.body)}</p>
+    history.innerHTML = orders.map((order) => `
+      <div class="order-item">
+        <h4>${escapeHTML(order.gameTitle || "Game")}</h4>
+        <p>Order ID: ${escapeHTML(order.id)}</p>
+        <p>UTR: ${escapeHTML(order.utr)}</p>
+        <p>Status: <strong>${escapeHTML(order.status)}</strong></p>
+        ${
+          order.status === "APPROVED"
+            ? `<button class="order-download"
+                data-id="${escapeHTML(order.gameId)}">DOWNLOAD GAME</button>`
+            : ""
+        }
       </div>
-    </article>
-  `).join("") || "<p>No updates yet.</p>";
-}
+    `).join("");
 
-/* CHECK EXISTING LOGIN */
-
-async function checkLogin() {
-  try {
-    const result = await api("/api/me");
-    currentUser = result.user;
-    updateAccount();
-    await loadOrders();
-  } catch {
-    currentUser = null;
-    updateAccount();
+    history.querySelectorAll(".order-download").forEach((button) => {
+      button.addEventListener("click", () => downloadGame(button.dataset.id));
+    });
+  } catch (error) {
+    console.error("Order history error:", error);
   }
 }
 
-/* START WEBSITE */
+function renderUpdates(updates = []) {
+  const list = $("#updatesList");
+  if (!list) return;
+
+  if (!updates.length) {
+    list.innerHTML = "<p>No updates yet.</p>";
+    return;
+  }
+
+  list.innerHTML = updates.map((update) => `
+    <article class="update-card">
+      <h3>${escapeHTML(update.title)}</h3>
+      <p>${escapeHTML(update.description || "")}</p>
+      <small>${escapeHTML(update.date || "")}</small>
+    </article>
+  `).join("");
+}
 
 async function startWebsite() {
   setupIntro();
+  setupMenu();
+  setupAuth();
+  setupLogout();
+
   await loadSite();
   await checkLogin();
 }
 
-startWebsite();
+document.addEventListener("DOMContentLoaded", startWebsite);
