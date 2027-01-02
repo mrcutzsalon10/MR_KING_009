@@ -1,383 +1,471 @@
 
-require("dotenv").config();
-
 const express = require("express");
 const session = require("express-session");
-const PgSession = require("connect-pg-simple")(session);
-const { Pool } = require("pg");
-const bcrypt = require("bcryptjs");
-const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
+const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
+const multer = require("multer");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const DATA = path.join(__dirname, "data");
+const PUBLIC = path.join(__dirname, "public");
+const UPLOADS = path.join(PUBLIC, "uploads");
 
-if (!process.env.DATABASE_URL ||
-    !process.env.ADMIN_USERNAME ||
-    !process.env.ADMIN_PASSWORD ||
-    !process.env.SESSION_SECRET) {
-  console.error("Missing required environment variables.");
-  process.exit(1);
+for (const dir of [DATA, UPLOADS]) {
+  fs.mkdirSync(dir, { recursive: true });
 }
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
-});
+const FILES = {
+  site: path.join(DATA, "site.json"),
+  users: path.join(DATA, "users.json"),
+  orders: path.join(DATA, "orders.json")
+};
 
-app.use(helmet({
-  contentSecurityPolicy: false
-}));
+const defaults = {
+  site: {
+    settings: {
+      siteName: "MR_KING_009",
+      companyName: "NATHANI EMPIRE",
+      instagram: "https://www.instagram.com/MR_NATHANI_009/",
+      paymentQr: "",
+      paymentNote: "Pay using the QR code and submit your UTR/reference number."
+    },
+    games: [{
+      id: 1,
+      title: "EMPIRE INDIA",
+      status: "COMING SOON",
+      type: "FREE",
+      price: 0,
+      genre: "Open-world life simulator",
+      description: "Explore Maharaj City and create your own story.",
+      downloadFile: "",
+      downloadName: ""
+    }],
+    updates: []
+  },
+  users: [],
+  orders: []
+};
 
-app.use(express.json({ limit: "1mb" }));
+function read(key) {
+  try {
+    return JSON.parse(fs.readFileSync(FILES[key], "utf8"));
+  } catch {
+    return JSON.parse(JSON.stringify(defaults[key]));
+  }
+}
+
+function write(key, data) {
+  const temp = FILES[key] + ".tmp";
+  fs.writeFileSync(temp, JSON.stringify(data, null, 2));
+  fs.renameSync(temp, FILES[key]);
+}
+
+for (const key of Object.keys(FILES)) {
+  if (!fs.existsSync(FILES[key])) write(key, defaults[key]);
+}
+
+const ADMIN_USER = process.env.ADMIN_USER;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const SESSION_SECRET = process.env.SESSION_SECRET;
+
+if (!ADMIN_USER || !ADMIN_PASSWORD || !SESSION_SECRET) {
+  console.warn("Set ADMIN_USER, ADMIN_PASSWORD and SESSION_SECRET in hosting environment variables.");
+}
+
+app.disable("x-powered-by");
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
-  store: new PgSession({
-    pool,
-    tableName: "session"
-  }),
-  secret: process.env.SESSION_SECRET,
+  name: "mrking.sid",
+  secret: SESSION_SECRET || "development-only-change-this-secret",
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 1000 * 60 * 60 * 8
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 4 * 60 * 60 * 1000
   }
 }));
 
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, crypto.randomUUID() + ext);
+  }
 });
 
-function adminOnly(req, res, next) {
-  if (!req.session.admin) {
-    return res.status(401).json({ error: "Admin login required" });
+const apkUpload = multer({
+  storage,
+  limits: { fileSize: 500 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    cb(null, path.extname(file.originalname).toLowerCase() === ".apk");
   }
-  next();
-}
+});
 
-function clean(value, max = 300) {
-  return String(value || "").trim().slice(0, max);
-}
+const imageUpload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    cb(null, ["image/png", "image/jpeg", "image/webp"].includes(file.mimetype));
+  }
+});
 
-async function initDB() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL
-    );
+const adminOnly = (req, res, next) => {
+  if (req.session && req.session.admin) return next();
+  return res.status(401).json({ error: "Admin login required." });
+};
 
-    CREATE TABLE IF NOT EXISTS games (
-      id SERIAL PRIMARY KEY,
-      name TEXT NOT NULL,
-      description TEXT DEFAULT '',
-      image_url TEXT DEFAULT '',
-      download_url TEXT DEFAULT '',
-      status TEXT DEFAULT 'Coming Soon',
-      price_type TEXT DEFAULT 'Free',
-      price NUMERIC DEFAULT 0,
-      created_at TIMESTAMP DEFAULT NOW()
-    );
+const userOnly = (req, res, next) => {
+  if (req.session && req.session.userId) return next();
+  return res.status(401).json({ error: "Please login first." });
+};
 
-    CREATE TABLE IF NOT EXISTS updates (
-      id SERIAL PRIMARY KEY,
-      title TEXT NOT NULL,
-      content TEXT NOT NULL,
-      created_at TIMESTAMP DEFAULT NOW()
-    );
-
-    CREATE TABLE IF NOT EXISTS admins (
-      id SERIAL PRIMARY KEY,
-      username TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL
-    );
-  `);
-
-  const defaults = {
-    siteName: "MR_KING_009",
-    companyName: "NATHANI EMPIRE",
-    logoUrl: "/assets/mr-king-009-logo.png",
-    instagram: "https://www.instagram.com/MR_NATHANI_009/"
+function safeUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email || "",
+    phone: user.phone || ""
   };
-
-  for (const [key, value] of Object.entries(defaults)) {
-    await pool.query(
-      "INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO NOTHING",
-      [key, value]
-    );
-  }
-
-  const admin = await pool.query(
-    "SELECT id FROM admins WHERE username=$1",
-    [process.env.ADMIN_USERNAME]
-  );
-
-  if (!admin.rowCount) {
-    const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
-    await pool.query(
-      "INSERT INTO admins(username,password_hash) VALUES($1,$2)",
-      [process.env.ADMIN_USERNAME, hash]
-    );
-  }
 }
 
-app.get("/api/settings", async (req, res) => {
-  try {
-    const result = await pool.query("SELECT key,value FROM settings");
-    const settings = {};
-    result.rows.forEach(row => settings[row.key] = row.value);
-    res.json(settings);
-  } catch {
-    res.status(500).json({ error: "Settings load failed" });
-  }
+function validEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validPhone(phone) {
+  return /^\+?[0-9]{10,15}$/.test(phone);
+}
+
+// Public website data
+app.get("/api/site", (req, res) => {
+  const data = read("site");
+  res.json({
+    settings: data.settings,
+    games: data.games.map(g => ({
+      ...g,
+      downloadFile: undefined
+    })),
+    updates: data.updates
+  });
 });
 
-app.get("/api/games", async (req, res) => {
+// Gamer registration
+app.post("/api/register", async (req, res) => {
   try {
-    const result = await pool.query(
-      "SELECT * FROM games ORDER BY created_at DESC"
-    );
-    res.json(result.rows);
-  } catch {
-    res.status(500).json({ error: "Games load failed" });
-  }
-});
-
-app.get("/api/updates", async (req, res) => {
-  try {
-    const result = await pool.query(
-      "SELECT * FROM updates ORDER BY created_at DESC"
-    );
-    res.json(result.rows);
-  } catch {
-    res.status(500).json({ error: "Updates load failed" });
-  }
-});
-
-app.post("/api/admin/login", loginLimiter, async (req, res) => {
-  try {
-    const username = clean(req.body.username, 100);
+    const name = String(req.body.name || "").trim().slice(0, 60);
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const phone = String(req.body.phone || "").trim();
     const password = String(req.body.password || "");
 
-    const result = await pool.query(
-      "SELECT * FROM admins WHERE username=$1",
-      [username]
-    );
-
-    if (!result.rowCount ||
-        !await bcrypt.compare(password, result.rows[0].password_hash)) {
-      return res.status(401).json({ error: "Invalid login details" });
+    if (!name || password.length < 8) {
+      return res.status(400).json({ error: "Enter your name and a password of at least 8 characters." });
     }
 
-    req.session.admin = username;
-    res.json({ success: true });
+    if (!email && !phone) {
+      return res.status(400).json({ error: "Enter an email address or mobile number." });
+    }
+
+    if (email && !validEmail(email)) {
+      return res.status(400).json({ error: "Enter a valid email address." });
+    }
+
+    if (phone && !validPhone(phone)) {
+      return res.status(400).json({ error: "Enter a valid mobile number." });
+    }
+
+    const users = read("users");
+
+    if (users.some(u => (email && u.email === email) || (phone && u.phone === phone))) {
+      return res.status(409).json({ error: "This email or mobile number is already registered." });
+    }
+
+    const user = {
+      id: crypto.randomUUID(),
+      name,
+      email,
+      phone,
+      passwordHash: await bcrypt.hash(password, 12),
+      createdAt: new Date().toISOString()
+    };
+
+    users.push(user);
+    write("users", users);
+    req.session.userId = user.id;
+
+    res.json({ ok: true, user: safeUser(user) });
   } catch {
-    res.status(500).json({ error: "Login failed" });
+    res.status(500).json({ error: "Registration failed." });
   }
+});
+
+// Gamer login: email OR mobile + password
+app.post("/api/login", async (req, res) => {
+  try {
+    const identity = String(req.body.identity || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+    const users = read("users");
+
+    const user = users.find(u => u.email === identity || u.phone === identity);
+
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(401).json({ error: "Incorrect login details." });
+    }
+
+    req.session.userId = user.id;
+    res.json({ ok: true, user: safeUser(user) });
+  } catch {
+    res.status(500).json({ error: "Login failed." });
+  }
+});
+
+app.get("/api/me", userOnly, (req, res) => {
+  const user = read("users").find(u => u.id === req.session.userId);
+  if (!user) return res.status(404).json({ error: "Account not found." });
+  res.json({ user: safeUser(user) });
+});
+
+app.post("/api/logout", (req, res) => {
+  req.session.destroy(() => res.json({ ok: true }));
+});
+
+// Gamer purchase history
+app.get("/api/my-orders", userOnly, (req, res) => {
+  const orders = read("orders")
+    .filter(o => o.userId === req.session.userId)
+    .map(({ userId, ...order }) => order);
+
+  res.json({ orders });
+});
+
+// Submit payment reference for a paid game
+app.post("/api/orders", userOnly, (req, res) => {
+  const gameId = Number(req.body.gameId);
+  const utr = String(req.body.utr || "").trim();
+
+  if (!utr || utr.length < 6 || utr.length > 40) {
+    return res.status(400).json({ error: "Enter a valid UTR/reference number." });
+  }
+
+  const site = read("site");
+  const game = site.games.find(g => g.id === gameId);
+
+  if (!game || game.status !== "AVAILABLE") {
+    return res.status(404).json({ error: "This game is not available yet." });
+  }
+
+  if (game.type !== "PAID" || Number(game.price) <= 0) {
+    return res.status(400).json({ error: "This game does not require payment." });
+  }
+
+  if (!site.settings.paymentQr) {
+    return res.status(400).json({ error: "Payment QR has not been configured yet." });
+  }
+
+  const orders = read("orders");
+
+  if (orders.some(o => o.utr.toLowerCase() === utr.toLowerCase())) {
+    return res.status(409).json({ error: "This payment reference has already been submitted." });
+  }
+
+  const order = {
+    id: crypto.randomUUID(),
+    userId: req.session.userId,
+    gameId,
+    gameTitle: game.title,
+    amount: Number(game.price),
+    utr,
+    status: "PENDING",
+    createdAt: new Date().toISOString()
+  };
+
+  orders.push(order);
+  write("orders", orders);
+
+  res.json({ ok: true, message: "Payment submitted for manual verification.", orderId: order.id });
+});
+
+// Admin login
+app.post("/api/admin/login", (req, res) => {
+  if (!ADMIN_USER || !ADMIN_PASSWORD) {
+    return res.status(503).json({ error: "Admin credentials are not configured." });
+  }
+
+  if (req.body.username !== ADMIN_USER || req.body.password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: "Incorrect admin username or password." });
+  }
+
+  req.session.admin = true;
+  res.json({ ok: true });
 });
 
 app.post("/api/admin/logout", adminOnly, (req, res) => {
-  req.session.destroy(() => {
-    res.json({ success: true });
-  });
+  req.session.destroy(() => res.json({ ok: true }));
 });
 
-app.get("/api/admin/stats", adminOnly, async (req, res) => {
-  const games = await pool.query("SELECT COUNT(*) FROM games");
-  const updates = await pool.query("SELECT COUNT(*) FROM updates");
-
-  res.json({
-    games: Number(games.rows[0].count),
-    updates: Number(updates.rows[0].count)
-  });
+app.get("/api/admin/orders", adminOnly, (req, res) => {
+  res.json({ orders: read("orders") });
 });
 
-app.post("/api/admin/settings", adminOnly, async (req, res) => {
-  try {
-    const allowed = ["siteName", "companyName", "logoUrl", "instagram"];
+// Admin approves or rejects an order after checking actual payment
+app.put("/api/admin/orders/:id", adminOnly, (req, res) => {
+  const status = String(req.body.status || "").toUpperCase();
 
-    for (const key of allowed) {
-      if (req.body[key] !== undefined) {
-        const value = clean(req.body[key], 500);
-
-        if (key === "logoUrl" &&
-            value &&
-            !value.startsWith("/") &&
-            !value.startsWith("https://")) {
-          return res.status(400).json({
-            error: "Logo must be a relative path or HTTPS URL"
-          });
-        }
-
-        await pool.query(
-          "INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=$2",
-          [key, value]
-        );
-      }
-    }
-
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "Settings save failed" });
+  if (!["APPROVED", "REJECTED"].includes(status)) {
+    return res.status(400).json({ error: "Invalid order status." });
   }
+
+  const orders = read("orders");
+  const order = orders.find(o => o.id === req.params.id);
+
+  if (!order) return res.status(404).json({ error: "Order not found." });
+
+  order.status = status;
+  order.reviewedAt = new Date().toISOString();
+  write("orders", orders);
+
+  res.json({ ok: true });
 });
 
-app.post("/api/admin/password", adminOnly, async (req, res) => {
-  try {
-    const current = String(req.body.currentPassword || "");
-    const next = String(req.body.newPassword || "");
+// Admin edits website settings
+app.put("/api/admin/site", adminOnly, (req, res) => {
+  const data = read("site");
+  const v = req.body;
 
-    if (next.length < 10) {
-      return res.status(400).json({
-        error: "New password must be at least 10 characters"
-      });
+  data.settings = {
+    ...data.settings,
+    siteName: String(v.siteName || "MR_KING_009").slice(0, 60),
+    companyName: String(v.companyName || "NATHANI EMPIRE").slice(0, 60),
+    instagram: String(v.instagram || "").slice(0, 300),
+    paymentNote: String(v.paymentNote || "").slice(0, 300)
+  };
+
+  write("site", data);
+  res.json({ ok: true });
+});
+
+// Admin uploads payment QR image
+app.post("/api/admin/qr", adminOnly, imageUpload.single("qr"), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "Upload a PNG, JPG or WEBP QR image." });
+
+  const data = read("site");
+  data.settings.paymentQr = "/uploads/" + req.file.filename;
+  write("site", data);
+
+  res.json({ ok: true, paymentQr: data.settings.paymentQr });
+});
+
+// Admin adds or edits games
+app.put("/api/admin/games", adminOnly, (req, res) => {
+  if (!Array.isArray(req.body.games)) {
+    return res.status(400).json({ error: "Invalid games list." });
+  }
+
+  const games = req.body.games.slice(0, 100).map((g, i) => ({
+    id: Number(g.id) || i + 1,
+    title: String(g.title || "Untitled").slice(0, 80),
+    status: ["COMING SOON", "IN DEVELOPMENT", "AVAILABLE"].includes(g.status)
+      ? g.status : "IN DEVELOPMENT",
+    type: g.type === "PAID" ? "PAID" : "FREE",
+    price: g.type === "PAID" ? Math.max(1, Number(g.price) || 1) : 0,
+    genre: String(g.genre || "").slice(0, 100),
+    description: String(g.description || "").slice(0, 500),
+    downloadFile: String(g.downloadFile || "").slice(0, 200),
+    downloadName: String(g.downloadName || "").slice(0, 120)
+  }));
+
+  const data = read("site");
+  data.games = games;
+  write("site", data);
+
+  res.json({ ok: true });
+});
+
+// Admin uploads an APK for a game
+app.post("/api/admin/games/:id/apk", adminOnly, apkUpload.single("apk"), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "Upload a valid APK file." });
+
+  const data = read("site");
+  const game = data.games.find(g => g.id === Number(req.params.id));
+
+  if (!game) return res.status(404).json({ error: "Game not found." });
+
+  game.downloadFile = req.file.filename;
+  game.downloadName = path.basename(req.file.originalname);
+  write("site", data);
+
+  res.json({ ok: true, downloadName: game.downloadName });
+});
+
+// Secure game download
+app.get("/api/download/:id", (req, res) => {
+  const data = read("site");
+  const game = data.games.find(g => g.id === Number(req.params.id));
+
+  if (!game || game.status !== "AVAILABLE" || !game.downloadFile) {
+    return res.status(404).send("Game download is not available.");
+  }
+
+  if (game.type === "PAID") {
+    if (!req.session.userId) {
+      return res.status(401).send("Please login to download this game.");
     }
 
-    const result = await pool.query(
-      "SELECT password_hash FROM admins WHERE username=$1",
-      [req.session.admin]
+    const approved = read("orders").some(o =>
+      o.userId === req.session.userId &&
+      o.gameId === game.id &&
+      o.status === "APPROVED"
     );
 
-    if (!await bcrypt.compare(current, result.rows[0].password_hash)) {
-      return res.status(401).json({ error: "Current password incorrect" });
+    if (!approved) {
+      return res.status(403).send("Payment approval is required before download.");
     }
-
-    const hash = await bcrypt.hash(next, 12);
-
-    await pool.query(
-      "UPDATE admins SET password_hash=$1 WHERE username=$2",
-      [hash, req.session.admin]
-    );
-
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "Password update failed" });
-  }
-});
-
-app.post("/api/admin/games", adminOnly, async (req, res) => {
-  try {
-    const name = clean(req.body.name, 150);
-    if (!name) return res.status(400).json({ error: "Game name required" });
-
-    const priceType = req.body.priceType === "Paid" ? "Paid" : "Free";
-    const price = priceType === "Paid" ? Number(req.body.price) : 0;
-
-    if (!Number.isFinite(price) || price < 0) {
-      return res.status(400).json({ error: "Invalid price" });
-    }
-
-    const result = await pool.query(`
-      INSERT INTO games(name,description,image_url,download_url,status,price_type,price)
-      VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *
-    `, [
-      name,
-      clean(req.body.description, 2000),
-      clean(req.body.imageUrl, 1000),
-      clean(req.body.downloadUrl, 1000),
-      clean(req.body.status, 50) || "Coming Soon",
-      priceType,
-      price
-    ]);
-
-    res.json(result.rows[0]);
-  } catch {
-    res.status(500).json({ error: "Game save failed" });
-  }
-});
-
-app.put("/api/admin/games/:id", adminOnly, async (req, res) => {
-  const id = Number(req.params.id);
-  const name = clean(req.body.name, 150);
-  const priceType = req.body.priceType === "Paid" ? "Paid" : "Free";
-  const price = priceType === "Paid" ? Number(req.body.price) : 0;
-
-  if (!Number.isInteger(id) || id < 1 || !name ||
-      !Number.isFinite(price) || price < 0) {
-    return res.status(400).json({ error: "Invalid game data" });
   }
 
-  const result = await pool.query(`
-    UPDATE games SET name=$1,description=$2,image_url=$3,
-    download_url=$4,status=$5,price_type=$6,price=$7
-    WHERE id=$8 RETURNING *
-  `, [
-    name,
-    clean(req.body.description, 2000),
-    clean(req.body.imageUrl, 1000),
-    clean(req.body.downloadUrl, 1000),
-    clean(req.body.status, 50),
-    priceType,
-    price,
-    id
-  ]);
+  const filename = path.basename(game.downloadFile);
+  const filePath = path.join(UPLOADS, filename);
 
-  if (!result.rowCount) return res.status(404).json({ error: "Game not found" });
-  res.json(result.rows[0]);
-});
-
-app.delete("/api/admin/games/:id", adminOnly, async (req, res) => {
-  await pool.query("DELETE FROM games WHERE id=$1", [Number(req.params.id)]);
-  res.json({ success: true });
-});
-
-app.post("/api/admin/updates", adminOnly, async (req, res) => {
-  const title = clean(req.body.title, 200);
-  const content = clean(req.body.content, 3000);
-
-  if (!title || !content) {
-    return res.status(400).json({ error: "Title and content required" });
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).send("Game file not found.");
   }
 
-  const result = await pool.query(
-    "INSERT INTO updates(title,content) VALUES($1,$2) RETURNING *",
-    [title, content]
-  );
-
-  res.json(result.rows[0]);
+  res.download(filePath, game.downloadName || game.title + ".apk");
 });
 
-app.put("/api/admin/updates/:id", adminOnly, async (req, res) => {
-  const result = await pool.query(
-    "UPDATE updates SET title=$1,content=$2 WHERE id=$3 RETURNING *",
-    [
-      clean(req.body.title, 200),
-      clean(req.body.content, 3000),
-      Number(req.params.id)
-    ]
-  );
+// Admin edits updates
+app.put("/api/admin/updates", adminOnly, (req, res) => {
+  if (!Array.isArray(req.body.updates)) {
+    return res.status(400).json({ error: "Invalid updates list." });
+  }
 
-  if (!result.rowCount) return res.status(404).json({ error: "Update not found" });
-  res.json(result.rows[0]);
+  const data = read("site");
+  data.updates = req.body.updates.slice(0, 100).map((u, i) => ({
+    id: i + 1,
+    date: String(u.date || "").slice(0, 30),
+    title: String(u.title || "Update").slice(0, 100),
+    body: String(u.body || "").slice(0, 1000)
+  }));
+
+  write("site", data);
+  res.json({ ok: true });
 });
 
-app.delete("/api/admin/updates/:id", adminOnly, async (req, res) => {
-  await pool.query("DELETE FROM updates WHERE id=$1", [Number(req.params.id)]);
-  res.json({ success: true });
+app.use(express.static(PUBLIC));
+
+app.get("/admin", (req, res) => {
+  res.sendFile(path.join(PUBLIC, "admin.html"));
 });
 
-// Only serve intended public files; never expose server.js or database files.
-app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
-app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
-app.get("/admin.html", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
-app.get("/script.js", (req, res) => res.sendFile(path.join(__dirname, "script.js")));
-app.get("/style.css", (req, res) => res.sendFile(path.join(__dirname, "style.css")));
-app.use("/assets", express.static(path.join(__dirname, "assets")));
-
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: "Internal server error" });
+app.get("*", (req, res) => {
+  res.sendFile(path.join(PUBLIC, "index.html"));
 });
 
-initDB().then(() => {
-  app.listen(PORT, () => console.log("MR_KING_009 running on port " + PORT));
-}).catch(err => {
-  console.error("Database initialization failed:", err);
-  process.exit(1);
+app.listen(PORT, () => {
+  console.log("MR_KING_009 running on port " + PORT);
 });
