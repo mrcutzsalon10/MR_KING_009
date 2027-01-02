@@ -2,22 +2,19 @@
 {
   "name": "mr-king-009",
   "version": "2.0.0",
-  "description": "MR_KING_009 Ultra Premium Gaming Portal by NATHANI EMPIRE",
+  "private": true,
+  "description": "MR_KING_009 Gaming Platform by NATHANI EMPIRE",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=18"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "express-session": "^1.18.2",
-    "connect-pg-simple": "^10.0.0",
-    "pg": "^8.16.3",
-    "bcryptjs": "^3.0.2",
-    "helmet": "^8.1.0",
-    "express-rate-limit": "^8.0.1",
-    "dotenv": "^16.6.1"
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.2"
   }
 }
